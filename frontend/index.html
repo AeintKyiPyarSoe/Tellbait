@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScamLens | Instant AI Scam & Phishing Verification</title>
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="theme-light">
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-logo">
+        <span class="shield-icon">🛡️</span>
+        <div class="brand-text">
+          <span class="brand-title">ScamLens</span>
+          <span class="brand-subtitle">Multilingual Computer Vision & Explainable AI Verification</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="btn-icon" title="Toggle Theme" aria-label="Toggle Dark/Light Mode">🌙</button>
+        <button id="helpModalBtn" class="btn-secondary">How It Works</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- SECTION 1: INGESTION HERO / UPLOAD (SCREEN 1) -->
+    <section id="uploadSection" class="view-panel active">
+      <div class="hero-container">
+        <h1 class="hero-title">Is This Message or Website a Scam? Let's Check It.</h1>
+        <p class="hero-subtitle">
+          Upload or paste any screenshot of an email, SMS, website, or QR code. 
+          ScamLens checks impersonated brands, fake links, and panic tricks in seconds.
+        </p>
+
+        <!-- Detectable Languages Showcase -->
+        <div class="detectable-languages-banner">
+          <span class="detectable-label">🌐 Detectable Languages:</span>
+          <div class="lang-pills-list">
+            <span class="lang-pill"><span class="lang-flag">🇹🇭</span> Thai (ไทย)</span>
+            <span class="lang-pill"><span class="lang-flag">🇬🇧</span> English</span>
+            <span class="lang-pill"><span class="lang-flag">🇪🇸</span> Spanish (Español)</span>
+            <span class="lang-pill"><span class="lang-flag">🇫🇷</span> French (Français)</span>
+            <span class="lang-pill"><span class="lang-flag">🇩🇪</span> German (Deutsch)</span>
+            <span class="lang-pill"><span class="lang-flag">🇨🇳</span> Chinese (中文)</span>
+            <span class="lang-pill"><span class="lang-flag">🇯🇵</span> Japanese (日本語, best as pasted text)</span>
+          </div>
+        </div>
+
+        <!-- Input Mode Tabs (Screenshot vs Copied Text) -->
+        <div class="input-mode-tabs" role="tablist">
+          <button type="button" id="modeScreenshotBtn" class="tab-btn active" role="tab" aria-selected="true">
+            📸 Screenshot / Image
+          </button>
+          <button type="button" id="modeTextBtn" class="tab-btn" role="tab" aria-selected="false">
+            📝 Paste Copied Text
+          </button>
+        </div>
+
+        <!-- Dropzone Card (Screenshot Mode) -->
+        <div id="dropzone" class="dropzone-card" tabindex="0" role="group" aria-label="Screenshot upload. Press Enter to choose a file.">
+          <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" hidden>
+          <div class="dropzone-inner">
+            <div class="upload-icon-wrapper">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h2 class="dropzone-heading">Drag & drop your screenshot here</h2>
+            <p class="dropzone-sub">or <button type="button" id="browseBtn" class="btn-link">browse file</button> from your device</p>
+            <div class="paste-pill">Tip: You can also press <strong>Ctrl + V</strong> anywhere to paste</div>
+            <div class="upload-constraints">
+              <span>Supports PNG, JPG, WEBP (Max 15MB)</span>
+              <span class="privacy-note">🔒 Images are analyzed securely and automatically purged in 30 minutes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text Paste Card (Direct Copied Text Mode) -->
+        <div id="textPasteCard" class="text-paste-card" style="display: none;">
+          <div class="text-paste-header">
+            <label for="textInputArea" class="text-paste-label">
+              <strong>Paste Copied Text:</strong> SMS messages, emails, chats, or unverified links
+            </label>
+            <span id="textCharCount" class="text-char-count">0 characters</span>
+          </div>
+          <textarea id="textInputArea" class="text-input-field" placeholder="Paste any suspicious text or message here (e.g. 'URGENT: Your account has been suspended. Click here to verify http://bank-update.xyz')..." rows="6"></textarea>
+          <div class="text-paste-actions">
+            <button type="button" id="pasteClipboardBtn" class="btn-secondary">📋 Paste from Clipboard</button>
+            <button type="button" id="scanTextBtn" class="btn-primary" disabled>🔍 Analyze Copied Text</button>
+          </div>
+        </div>
+
+        <!-- 1-Click Demonstration Samples -->
+        <div class="demo-samples-wrapper">
+          <span class="samples-label">Or test with realistic example screenshots:</span>
+          <div id="sampleCardsContainer" class="sample-cards-grid">
+            <button class="sample-chip" data-sample="sample-paypal-phish">
+              <span class="chip-badge critical">Phish</span> Fake PayPal Alert
+            </button>
+            <button class="sample-chip" data-sample="sample-netflix-sms">
+              <span class="chip-badge high">SMS</span> Fake Netflix Bill
+            </button>
+            <button class="sample-chip" data-sample="sample-delivery-quish">
+              <span class="chip-badge high">QR</span> Delivery On Hold QR
+            </button>
+            <button class="sample-chip" data-sample="sample-thai-kbank-phish">
+              <span class="chip-badge critical">ไทย</span> Fake KBank Alert (Thai)
+            </button>
+            <button class="sample-chip" data-sample="sample-thai-post-smishing">
+              <span class="chip-badge high">ไทย</span> Fake Thailand Post SMS (Thai)
+            </button>
+            <button class="sample-chip" data-sample="sample-google-clean">
+              <span class="chip-badge low">Official</span> Real Google Alert
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: PROCESSING & PIPELINE PROGRESS (SCREEN 2) -->
+    <section id="processingSection" class="view-panel" aria-live="polite">
+      <div class="processing-card">
+        <div class="spinner-container">
+          <div class="pulsing-radar"></div>
+        </div>
+        <h2 class="processing-title">Analyzing Your Screenshot...</h2>
+        <p class="processing-desc">Please hold on while our multimodal AI checks the image.</p>
+        
+        <div class="progress-bar-container">
+          <div id="pipelineProgress" class="progress-bar-fill" style="width: 25%;"></div>
+        </div>
+
+        <ul class="pipeline-checklist">
+          <li id="step-ocr" class="step-item active">
+            <span class="step-icon">🔄</span>
+            <span class="step-text">1. Reading image text and layout structure...</span>
+          </li>
+          <li id="step-cv" class="step-item pending">
+            <span class="step-icon">⏳</span>
+            <span class="step-text">2. Scanning for brand names and QR codes...</span>
+          </li>
+          <li id="step-url" class="step-item pending">
+            <span class="step-icon">⏳</span>
+            <span class="step-text">3. Cross-referencing links against threat records...</span>
+          </li>
+          <li id="step-nlp" class="step-item pending">
+            <span class="step-icon">⏳</span>
+            <span class="step-text">4. Evaluating social engineering tricks & computing risk...</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RESULTS DASHBOARD (SCREENS 3, 4, 5, 6, 7) -->
+    <section id="resultsSection" class="view-panel">
+      <div class="results-header-bar">
+        <button id="newScanBtn" class="btn-secondary">← Check Another Message</button>
+        <div class="scan-meta-pill">
+          Scan ID: <code id="scanIdDisplay">...</code> | Language: <strong id="detectedLanguagesDisplay">EN</strong> | Latency: <span id="scanLatency">0.0</span>s
+        </div>
+      </div>
+
+      <!-- Unsupported Language Warning Banner -->
+      <div id="unsupportedLangAlert" class="unsupported-lang-alert" style="display: none;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-content">
+          <strong class="alert-title">Unsupported Language Detected</strong>
+          <p id="unsupportedLangMessage" class="alert-body">
+            This screenshot contains text in a language not fully supported by ScamLens. Analysis accuracy for this language may be limited. Supported languages: Thai, English, Spanish, French, German, Chinese, and Japanese.
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Risk Verdict Hero Card (Screen 3) -->
+      <div id="verdictCard" class="verdict-banner critical">
+        <div class="verdict-left">
+          <div class="gauge-wrapper">
+            <svg class="score-gauge" viewBox="0 0 120 120">
+              <circle class="gauge-bg" cx="60" cy="60" r="50"/>
+              <circle id="gaugeScoreCircle" class="gauge-bar" cx="60" cy="60" r="50"/>
+            </svg>
+            <div class="gauge-number">
+              <span id="scoreNumber">0</span>
+              <span class="score-total">/100</span>
+            </div>
+          </div>
+        </div>
+        <div class="verdict-content">
+          <div class="verdict-tier-badge" id="tierBadge">CRITICAL SCAM RISK</div>
+          <h2 class="verdict-headline" id="verdictHeadline">High Likelihood of Fraudulent Attack</h2>
+          <p class="verdict-summary" id="verdictSummary">
+            This screenshot contains strong phishing indicators aimed at stealing credentials or tricking you into visiting a deceptive website.
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Results Layout: Inspector on Left, Explanations on Right -->
+      <div class="results-grid">
+        <!-- Visual Inspector (Screen 4) -->
+        <div class="inspector-card">
+          <div class="inspector-toolbar">
+            <div class="toolbar-title">
+              <strong>👁️ Visual Inspector</strong>
+              <span class="badge-count" id="indicatorCountBadge">0 Hazards Highlighted</span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="viewToggleBtn" class="btn-toggle active" title="Toggle Highlighted View">Annotated View</button>
+              <button id="zoomInBtn" class="btn-icon-small" title="Zoom In">+</button>
+              <button id="zoomOutBtn" class="btn-icon-small" title="Zoom Out">-</button>
+              <button id="zoomResetBtn" class="btn-icon-small" title="Reset Zoom">⟲</button>
+            </div>
+          </div>
+
+          <div id="viewportContainer" class="canvas-viewport">
+            <div id="canvasStage" class="canvas-stage">
+              <img id="screenshotDisplay" alt="Screenshot Analysis" class="screenshot-img">
+              <svg id="svgOverlay" class="svg-bounding-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <!-- Dynamic SVG Bounding Boxes will be rendered here -->
+              </svg>
+              <div id="bboxBadgesContainer" class="bbox-badges-container" aria-hidden="true"></div>
+              <div id="inspectorTooltip" class="inspector-floating-tooltip" style="display: none;" role="tooltip"></div>
+            </div>
+            <!-- Direct Text Analysis View (when scanned via copied text) -->
+            <div id="textInspectorView" class="text-inspector-view" style="display: none;">
+              <div class="text-inspector-header">
+                <strong>📝 Message Text Analysis</strong>
+                <span class="text-inspector-badge">Line-by-Line Threat Inspection</span>
+              </div>
+              <div id="textLinesContainer" class="text-lines-container"></div>
+            </div>
+          </div>
+          <div class="inspector-caption">
+            💡 Click on any highlight box or hover to reveal why it was flagged. Ctrl + wheel zooms, drag to move.
+          </div>
+        </div>
+
+        <!-- Right Side: Findings Breakdown & Recommended Actions (Screens 5 & 6) -->
+        <div class="details-column">
+          <!-- Screen 5: Finding Cards -->
+          <div class="section-card">
+            <h3 class="card-heading">
+              <span>📋 Why Was This Flagged?</span>
+            </h3>
+            <div id="findingCardsContainer" class="finding-cards-list">
+              <!-- Dynamically populated finding cards -->
+            </div>
+          </div>
+
+          <!-- Sentence-by-Sentence Text Phishing Classification -->
+          <div class="section-card text-analysis-card">
+            <h3 class="card-heading">
+              <span>📝 Text Phishing Classification</span>
+              <span id="textPhishingScoreBadge" class="badge-count">Scanned</span>
+            </h3>
+            <p class="section-subtext">Every line or sentence found in your content is classified below:</p>
+            <div id="sentenceClassificationsContainer" class="sentence-list">
+              <!-- Dynamically populated sentence cards -->
+            </div>
+          </div>
+
+          <!-- Screen 6: Recommended Actions -->
+          <div class="section-card actions-card">
+            <h3 class="card-heading">
+              <span>🛡️ What You Should Do Right Now</span>
+            </h3>
+            <ol id="actionList" class="action-checklist">
+              <!-- Dynamically populated action items -->
+            </ol>
+
+            <!-- Emergency Accordion -->
+            <div class="emergency-accordion">
+              <button id="emergencyToggleBtn" class="emergency-trigger" aria-expanded="false" aria-controls="emergencyDrawer">
+                <span>⚠️ What if I ALREADY clicked or entered my password?</span>
+                <span class="arrow-icon">▼</span>
+              </button>
+              <div id="emergencyDrawer" class="emergency-drawer">
+                <ol class="emergency-steps">
+                  <li><strong>Change password immediately:</strong> Open the real official website from a separate browser and reset your password right now.</li>
+                  <li><strong>Change shared passwords:</strong> If you use this password on any other websites or emails, change them as well.</li>
+                  <li><strong>Turn on 2FA:</strong> Enable Two-Factor Authentication (2FA / MFA) on your account.</li>
+                  <li><strong>Contact your bank:</strong> If you entered a debit or credit card, call your bank's fraud line immediately to block the card.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 7: User Feedback Card -->
+          <div class="section-card feedback-card">
+            <h3 class="card-heading">
+              <span>💬 Was this analysis helpful?</span>
+            </h3>
+            <div id="feedbackForm" class="feedback-container">
+              <div class="feedback-buttons">
+                <button type="button" id="thumbsUpBtn" class="btn-feedback" data-val="true">👍 Helpful</button>
+                <button type="button" id="thumbsDownBtn" class="btn-feedback" data-val="false">👎 Inaccurate</button>
+              </div>
+              <div id="surveyDetails" class="survey-details" style="display: none;">
+                <label class="survey-label">How easy was this result to understand?</label>
+                <div class="likert-group" role="radiogroup" aria-label="How easy was this result to understand?">
+                  <label><input type="radio" name="clarity" value="1"> 1 (Hard)</label>
+                  <label><input type="radio" name="clarity" value="2"> 2</label>
+                  <label><input type="radio" name="clarity" value="3"> 3</label>
+                  <label><input type="radio" name="clarity" value="4"> 4</label>
+                  <label><input type="radio" name="clarity" value="5"> 5 (Very Easy)</label>
+                </div>
+                <label class="survey-label">How accurate was this result?</label>
+                <div class="likert-group" role="radiogroup" aria-label="How accurate was this result?">
+                  <label><input type="radio" name="accuracy" value="1"> 1 (Wrong)</label>
+                  <label><input type="radio" name="accuracy" value="2"> 2</label>
+                  <label><input type="radio" name="accuracy" value="3"> 3</label>
+                  <label><input type="radio" name="accuracy" value="4"> 4</label>
+                  <label><input type="radio" name="accuracy" value="5"> 5 (Correct)</label>
+                </div>
+                <textarea id="feedbackComment" class="feedback-input" placeholder="Optional comments on how we can improve..."></textarea>
+                <p id="feedbackHint" class="survey-hint" role="alert" style="display: none;">Please choose a number for both questions.</p>
+                <button type="button" id="submitFeedbackBtn" class="btn-primary-small">Submit Feedback</button>
+              </div>
+              <div id="feedbackConfirmation" class="feedback-confirmed" style="display: none;">
+                ✅ Thank you for helping improve scam detection for everyone!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Help & Education Modal -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="helpModalTitle">How ScamLens Protects You</h2>
+        <button id="closeHelpBtn" class="btn-close" aria-label="Close help">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>ScamLens</strong> is a personal passion project designed to empower users against digital fraud by analyzing suspicious messages, emails, websites, or QR codes using computer vision and explainable AI.</p>
+        <div class="help-feature-grid">
+          <div class="help-feature">
+            <span class="icon">🔍</span>
+            <strong>Brand Impersonation Check</strong>
+            <p>Finds brand names written on the screenshot and compares them with where the links really go.</p>
+          </div>
+          <div class="help-feature">
+            <span class="icon">🔤</span>
+            <strong>Lookalike Link Detection</strong>
+            <p>Catches tricky homoglyph addresses that use non-Latin letters to fool the eye.</p>
+          </div>
+          <div class="help-feature">
+            <span class="icon">📷</span>
+            <strong>QR Code Phishing</strong>
+            <p>Decodes hidden QR codes to verify destinations before your mobile phone opens them.</p>
+          </div>
+          <div class="help-feature">
+            <span class="icon">🧠</span>
+            <strong>Urgency & Panic Detection</strong>
+            <p>Identifies high-pressure tactics designed to make you act without thinking.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p><strong>ScamLens</strong> | Instant AI Scam & Phishing Verification | A Personal Passion Project Built with Multimodal Computer Vision, OCR & Explainable AI</p>
+    </div>
+  </footer>
+
+  <script src="/static/js/canvas_inspector.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

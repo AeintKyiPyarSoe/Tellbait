@@ -1,0 +1,21 @@
+# Private data created by the app (scans, screenshots)
+*.db
+*.db-*
+storage/
+
+# Build output (ScamLens.exe is published as a release file)
+build/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Editors and local tools
+.vscode/
+.idea/
+.claude/
+.env

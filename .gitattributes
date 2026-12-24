@@ -1,0 +1,5 @@
+* text=auto
+# The OCR character list must keep its exact line endings
+backend/models/ocr/** -text
+*.png binary
+*.onnx binary
