@@ -213,7 +213,7 @@ sequenceDiagram
 | **FR-URL-05** | The system SHALL detect known URL shorteners (e.g., `bit.ly`, `tinyurl.com`, `t.co`) and MAY expand them by sending an HTTPS `HEAD` request **to the shortener service only** and reading its `Location` header. The destination site SHALL never be contacted; connections SHALL only be made to addresses verified as public (SSRF / DNS-rebinding guard). The feature can be disabled with `SCAMLENS_UNSHORTEN=0`. | P2 | Unit Test (mocked network) |
 | **FR-URL-06** | The system SHALL check extracted domains against a threat-intelligence list. *As built:* a **local, seeded** list of known-malicious demonstration domains stored in the `threat_intel_cache` table. Live connectors to Google Safe Browsing, PhishTank or URLhaus are **not implemented**. | P1 | Integration Test |
 | **FR-URL-07** | Any outbound request (currently only short-link expansion) MUST enforce a hard timeout of $1500$ ms; on timeout or error the system SHALL fall back to local heuristics without blocking the user. | P1 | Fault Injection |
-| **FR-URL-08** | Threat-list entries SHALL carry an expiry timestamp and be ignored once expired. *As built:* entries live in the SQLite `threat_intel_cache` table; no Redis or in-memory cache is used. | P2 | Unit Test |
+| **FR-URL-08** | Threat-list entries SHALL carry an expiry timestamp and be ignored once expired. *As built:* entries live in the SQLite `threat_intel_cache` table and are renewed for 60 days at every start; no Redis or in-memory cache is used. | P2 | Unit Test |
 
 ### 4.6 Brand Impersonation & Identity Verification Subsystem (BRD)
 

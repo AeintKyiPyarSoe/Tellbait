@@ -410,7 +410,7 @@ KNOWN_MALICIOUS_DOMAINS = [
 ]
 
 def seed_brand_catalog(db: Session, force_refresh: bool = False):
-    """Populates or updates the database with default brands and threat signatures."""
+    """Populates or updates the database with the default brands."""
     existing_count = db.query(BrandModel).count()
     if existing_count >= len(COMPREHENSIVE_BRANDS) and not force_refresh:
         return
@@ -434,7 +434,14 @@ def seed_brand_catalog(db: Session, force_refresh: bool = False):
                     is_primary=(idx == 0)
                 )
                 db.add(domain_entry)
-            
+
+    db.commit()
+
+def seed_malicious_domains(db: Session):
+    """
+    Writes the built-in domain list. Runs at every start: entries expire, so a database that was filled
+    only once would stop recognising them, and would keep the entries of an older version.
+    """
     now = datetime.now(timezone.utc)
     for threat in KNOWN_MALICIOUS_DOMAINS:
         cache_entry = ThreatIntelCacheModel(

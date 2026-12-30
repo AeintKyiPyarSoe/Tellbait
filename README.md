@@ -160,7 +160,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 python -m pytest tests/ -v
 ```
 
-The suite has 210 tests. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
+The suite has 211 tests. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
 
 | File | Covers |
 | :--- | :--- |
@@ -221,7 +221,7 @@ ScamLens/
 │   └── routers/                         # scan.py, feedback.py, samples.py
 ├── frontend/                            # index.html, css/style.css, js/app.js, js/canvas_inspector.js
 ├── samples/                             # Demo screenshot generator & images
-├── tests/                               # 210 automated tests
+├── tests/                               # 211 automated tests
 ├── run.py                               # One-command launcher
 ├── ScamLens.spec                        # PyInstaller build definition
 ├── CHANGELOG.md                         # What changed in each version

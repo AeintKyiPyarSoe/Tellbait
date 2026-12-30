@@ -3,9 +3,16 @@ Unit tests for URL Heuristics, Homoglyphs, and Brand Verification Subsystems.
 Verifies FR-URL-03, FR-URL-04, FR-BRD-04 and AC-URL-02, AC-BRD-01.
 """
 
+from datetime import datetime, timedelta, timezone
+
+from fastapi.testclient import TestClient
+
 from backend.services.url_analyzer import is_homoglyph_attack, is_ip_address, parse_url_components
 from backend.services.brand_matcher import verify_brand_integrity
 from backend.database.connection import SessionLocal, init_db
+from backend.database.models import ThreatIntelCacheModel
+from backend.database.seed import KNOWN_MALICIOUS_DOMAINS
+from backend.main import app
 
 def test_homoglyph_detection():
     # Cyrillic 'а' lookalike substitution in paypal
@@ -44,3 +51,26 @@ def test_brand_mismatch_detection():
         assert result["brand_name"] == "PayPal"
         assert result["is_impersonation"] is True
         assert result["is_authentic_match"] is False
+
+def test_builtin_malicious_domains_are_renewed_at_every_start():
+    """The list used to be written on the first start only, so it stopped working 60 days later."""
+    def scan():
+        resp = TestClient(app).post("/api/v1/scan/text", json={"text": "https://kbank-verify-security.cc"})
+        return resp.json()["detected_urls"][0]["threat_status"]
+
+    init_db()
+    assert scan() == "MALICIOUS"
+    with SessionLocal() as db:
+        db.query(ThreatIntelCacheModel).update({
+            "expires_at": datetime.now(timezone.utc) - timedelta(days=1),
+            "threat_provider": "PhishTank",
+        })
+        db.commit()
+    assert scan() != "MALICIOUS"  # an expired entry is not used (FR-URL-08)
+
+    init_db()  # the next start of the app, with the same database
+    assert scan() == "MALICIOUS"
+    with SessionLocal() as db:
+        entries = db.query(ThreatIntelCacheModel).all()
+        assert len(entries) == len(KNOWN_MALICIOUS_DOMAINS)
+        assert {e.threat_provider for e in entries} == {"ScamLens demo list"}

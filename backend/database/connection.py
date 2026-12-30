@@ -62,6 +62,7 @@ def init_db():
     """Initializes tables, upgrades older databases, and seeds initial data."""
     Base.metadata.create_all(bind=engine)
     _apply_lightweight_migrations()
-    from backend.database.seed import seed_brand_catalog
+    from backend.database.seed import seed_brand_catalog, seed_malicious_domains
     with SessionLocal() as db:
         seed_brand_catalog(db)
+        seed_malicious_domains(db)

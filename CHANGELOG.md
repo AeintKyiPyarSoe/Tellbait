@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- The built-in malicious-domain list stopped working 60 days after the first start. It is now renewed at every start, which also updates entries saved by an older version.
+
 ## 1.3.1 (December 2026)
 
 ### Added
