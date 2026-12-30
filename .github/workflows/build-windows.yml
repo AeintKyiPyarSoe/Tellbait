@@ -1,7 +1,8 @@
 # Builds ScamLens.exe on Windows and checks the finished program.
 #
 # To publish a release: update PROJECT_VERSION in backend/config.py and CHANGELOG.md, then push a tag
-# with the same version, for example v1.3.1. Other runs build and check, but publish nothing.
+# with the same version, for example v1.3.1, or create the release with a new tag on the GitHub website.
+# Other runs build and check, but publish nothing.
 name: Windows build
 
 on:
@@ -77,4 +78,10 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           python3 .github/scripts/release_notes.py "$TAG" dist/ScamLens.exe > notes.md
-          gh release create "$TAG" dist/ScamLens.exe --verify-tag --title "ScamLens ${TAG#v}" --notes-file notes.md
+          # A release made on the GitHub website creates the tag itself, so it already exists here.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/ScamLens.exe
+            gh release edit "$TAG" --title "ScamLens ${TAG#v}" --notes-file notes.md
+          else
+            gh release create "$TAG" dist/ScamLens.exe --verify-tag --title "ScamLens ${TAG#v}" --notes-file notes.md
+          fi
