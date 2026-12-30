@@ -2,7 +2,7 @@
 ## ScamLens: Multimodal Scam & Phishing Detection Platform
 
 **Document Version:** 1.2  
-**Status:** Approved  
+**Status:** Baseline; see Section 6 for what has been verified  
 **Date:** December 2026  
 **Standard:** BDD / Gherkin Format (Given-When-Then) & IEEE 829 Software Test Documentation  
 
@@ -348,11 +348,16 @@ graph LR
 
 ---
 
-## 6. Formal Sign-Off Gate
+## 6. Acceptance Status
 
-| Role | Reviewer | Sign-Off Criteria Met | Date Signed |
-| :--- | :--- | :---: | :---: |
-| **Test Engineering Lead** | QA Automation Lead | All BDD Test Suites Passed ($100\%$) | 2026-09-26 |
-| **AI / Machine Learning Lead** | Lead AI Architect | F1 $\ge 0.92$, FNR $\le 3.5\%$, Latency $\le 3$s | 2026-09-26 |
-| **Cybersecurity Advisor** | Security SME | Safety guardrails active; zero "safe" wording | 2026-09-26 |
-| **UX & Usability Lead** | UX Research Lead | SUS $\ge 80$, Likert $\ge 4.0$, WCAG AA Pass | 2026-09-26 |
+ScamLens is a personal project, so there was no formal sign-off by separate reviewers. This table records what has been checked and what has not.
+
+| Area | Criteria | Status (v1.3) |
+| :--- | :--- | :--- |
+| **Automated tests** | All test suites pass | Met: 210 tests |
+| **Safety wording** | The tool never calls content safe | Met: the low-risk wording is checked by an automated test |
+| **Speed** | End-to-end response $\le 3$ s ($P95$) | Met for single scans on one Windows PC (2.6 s). No 50-user load test is recorded |
+| **Detection quality** | F1 $\ge 0.92$, FNR $\le 3.5\%$ on 500 labeled screenshots | Not validated: no labeled real-world dataset exists. See SRS Section 8.3 for the small synthetic measurements |
+| **Usability** | SUS $\ge 80$, Likert averages in Section 5.1 | Not validated: no results from the planned study with 15 participants are recorded |
+| **Accessibility** | WCAG 2.1 Level AA | Design target: no formal audit is recorded |
+| **Security** | SAST / DAST scan and penetration test | No independent scan or penetration test is recorded. `tests/test_security.py` covers the main controls in SRS Section 8.4 |

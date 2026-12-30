@@ -12,6 +12,8 @@ Verifies:
 9. Risk engine integration for modern scam indicators
 """
 
+import socket
+
 import pytest
 from PIL import Image, ImageDraw, ImageFilter
 from backend.services.url_analyzer import (
@@ -57,10 +59,11 @@ def test_truncated_url_detection():
     assert is_url_truncated("https://paypal-verify.com/login…") is True
     assert is_url_truncated("https://paypal.com/signin") is False
 
-def test_ssrf_guard_blocks_private_ips():
+def test_ssrf_guard_blocks_private_ips(monkeypatch):
     assert is_private_ip("127.0.0.1") is True
     assert is_private_ip("localhost") is True
-    # Public domains should not be flagged as private
+    # Public domains should not be flagged as private (DNS is faked: the tests stay offline)
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("8.8.8.8", 0))])
     assert is_private_ip("dns.google") is False
 
 def test_conversational_hi_mum_scam():

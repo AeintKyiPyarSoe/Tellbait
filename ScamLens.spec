@@ -52,6 +52,8 @@ datas = []
 datas += [
     ('frontend', 'frontend'),
     ('backend/models', 'backend/models'),
+    ('LICENSE', '.'),
+    ('THIRD_PARTY_NOTICES.md', '.'),
 ]
 datas += collect_data_files('pythainlp')
 # RapidOCR adds its own package folder to sys.path and loads its detector / classifier / recognizer

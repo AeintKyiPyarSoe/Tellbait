@@ -83,9 +83,9 @@ def test_thai_ocr_image_extraction():
     draw = ImageDraw.Draw(img)
     try:
         font = ImageFont.truetype("C:/Windows/Fonts/leelawad.ttf", 26)
-    except Exception:
-        font = ImageFont.load_default()
-        
+    except OSError:
+        pytest.skip("needs the Windows font Leelawadee to draw Thai text")
+
     draw.text((30, 40), "ระงับบัญชีของคุณชั่วคราว ยืนยันตัวตน", fill=(0, 0, 0), font=font)
     draw.text((30, 100), "http://kbank-verify-security.cc", fill=(0, 0, 255), font=font)
 

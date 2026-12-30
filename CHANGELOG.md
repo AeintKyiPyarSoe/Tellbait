@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- MIT License, third-party notices, security policy and contributing guide.
+- README reorganised for new users, with a screenshot.
+
+### Fixed
+- `pip install -r requirements.txt` failed on Linux and macOS because the Windows-only `winocr` package was always required.
+- The built-in demonstration domain list named real threat-feed providers as its source. The entries are invented and now say so.
+- One test needed internet access and another needed a Windows font. The suite now runs offline and on Linux.
+- The acceptance document listed formal sign-offs for targets that were never measured. It now shows what has and has not been verified.
+
 ## 1.3.0 (December 2026)
 
 ### Fixed: errors

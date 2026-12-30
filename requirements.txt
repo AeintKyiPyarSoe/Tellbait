@@ -6,7 +6,7 @@ pillow>=10.0.0
 opencv-python>=4.9.0
 qrcode>=7.4.0
 pyzbar>=0.1.9
-winocr>=0.0.15
+winocr>=0.0.15; sys_platform == "win32"
 rapidocr_onnxruntime>=1.2.3,<2
 onnxruntime>=1.17.0
 pythainlp>=5.0.0
