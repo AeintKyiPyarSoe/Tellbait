@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 (December 2026)
 
 ### Added
 - MIT License, third-party notices, security policy and contributing guide.
 - README reorganised for new users, with a screenshot.
+- `ScamLens.exe` now contains the licence texts, and is built and checked automatically on Windows.
 
 ### Fixed
 - `pip install -r requirements.txt` failed on Linux and macOS because the Windows-only `winocr` package was always required.
