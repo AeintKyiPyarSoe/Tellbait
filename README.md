@@ -1,7 +1,21 @@
 # ScamLens
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.12 / 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/)
+[![Windows build status](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/build-windows.yml/badge.svg?branch=main)](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/build-windows.yml)
+[![Latest release](https://img.shields.io/github/v/release/AeintKyiPyarSoe/ScamLens?label=release)](https://github.com/AeintKyiPyarSoe/ScamLens/releases/latest)
+[![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![Last commit](https://img.shields.io/github/last-commit/AeintKyiPyarSoe/ScamLens)](https://github.com/AeintKyiPyarSoe/ScamLens/commits/main)
+[![License: MIT](https://img.shields.io/github/license/AeintKyiPyarSoe/ScamLens?color=blue)](LICENSE)
+
+[![Runs on your computer](docs/images/badges/runs-locally.svg)](#security-and-privacy)
+[![Checks screenshots, text, links and QR codes](docs/images/badges/checks.svg)](#what-it-checks)
+[![Languages: Thai, English and 5 with basic coverage](docs/images/badges/languages.svg)](#known-limitations)
+
+[![Python 3.12 or 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Platform: Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-555)](#quickstart)
+[![FastAPI](https://img.shields.io/badge/FastAPI-00796B?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
+[![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
 **Check a suspicious message before you trust it.** Give ScamLens a screenshot or pasted text, and it points out signs of phishing, fake login pages, brand impersonation and QR scams, with a plain-language reason for every finding.
 
