@@ -4,7 +4,6 @@ Initializes the database, generates test samples, and launches the FastAPI web s
 """
 
 import json
-import os
 import sys
 import threading
 import time

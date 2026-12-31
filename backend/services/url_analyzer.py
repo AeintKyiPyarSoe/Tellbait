@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from backend.config import settings
 from backend.database.models import ThreatIntelCacheModel
+from backend.services.brand_aliases import SHARED_DOCUMENT_HOSTS, USER_PUBLISHED_HOSTS
 
 # Suspicious TLDs frequently abused in rapid disposable phishing campaigns
 SUSPICIOUS_TLDS = {
@@ -41,7 +42,7 @@ FREE_HOSTING_PLATFORMS = {
     "firebaseapp.com", "web.app", "pages.dev", "workers.dev", "vercel.app",
     "github.io", "glitch.me", "wixsite.com", "000webhostapp.com", "weebly.com",
     "webflow.io", "netlify.app", "surge.sh", "onrender.com", "replit.app",
-    "blogspot.com", "sites.google.com", "herokuapp.com", "r2.dev", "ngrok.io",
+    "blogspot.com", "herokuapp.com", "r2.dev", "ngrok.io",
     "ngrok-free.app", "trycloudflare.com", "duckdns.org", "wordpress.com", "godaddysites.com"
 }
 
@@ -172,9 +173,14 @@ def _brand_index() -> Tuple[Set[str], Dict[str, str]]:
 
 
 def is_official_domain(host: str) -> bool:
-    """True when the host is, or is a subdomain of, an official domain in the brand catalog."""
+    """
+    True when the host is, or is a subdomain of, an official domain in the brand catalog. Hosts where
+    anybody can publish (sites.google.com, docs.google.com) are not, although their parent domain is.
+    """
     official, _ = _brand_index()
     host = host.lower().rstrip(".")
+    if host in USER_PUBLISHED_HOSTS or host in SHARED_DOCUMENT_HOSTS:
+        return False
     return any(host == d or host.endswith("." + d) for d in official)
 
 
@@ -426,7 +432,7 @@ def find_lookalike_brand(host: str) -> Optional[str]:
       * Unicode lookalikes ('pаypal.com' with Cyrillic 'а')
       * one-character typos of longer brand names ('netfilx.com', 'gooogle.com')
     """
-    if is_official_domain(host):
+    if is_official_domain(host) or host in USER_PUBLISHED_HOSTS or host in SHARED_DOCUMENT_HOSTS:
         return None
     _, keywords = _brand_index()
     skeleton = to_ascii_skeleton(host)
@@ -475,11 +481,18 @@ _GLUE_PATTERN = re.compile(
 _GENERIC_BRAND_LABELS = {"live", "office", "line", "true", "meta", "cash", "express", "police", "outlook", "prime", "steam", "disney"}
 
 
+_DEFANGED_SCHEME = re.compile(r"(?<![a-z0-9])hxxp(?=s?(?::|\[:\])//)", re.IGNORECASE)
+
+
+def refang(text: str) -> str:
+    """Undoes the usual ways of breaking a link on purpose: 'hxxps://evil[.]com' -> 'https://evil.com'."""
+    text = _DEFANGED_SCHEME.sub("http", text).replace("[:]//", "://")
+    return text.replace("[.]", ".").replace("(.)", ".").replace("[dot]", ".")
+
+
 def parse_url_components(raw_url: str) -> Dict[str, Any]:
     """Parses URL into root domain, public suffix, subdomains, and structural properties."""
-    cleaned = raw_url.strip()
-    # Undo common "defanging" so hxxp://evil[.]com is still analysed
-    cleaned = re.sub(r"^hxxp", "http", cleaned, flags=re.IGNORECASE).replace("[.]", ".").replace("(.)", ".")
+    cleaned = refang(raw_url.strip())
     url_to_parse = cleaned if re.match(r"^https?://", cleaned, re.IGNORECASE) else "https://" + cleaned
 
     scheme = "https"
@@ -519,7 +532,8 @@ def parse_url_components(raw_url: str) -> Dict[str, Any]:
     entropy = calculate_shannon_entropy(label)
     is_high_entropy = (not is_ip) and (not official) and looks_machine_generated(label)
 
-    is_free_hosting = any(netloc.endswith("." + fh) for fh in FREE_HOSTING_PLATFORMS)
+    is_free_hosting = netloc in USER_PUBLISHED_HOSTS or any(netloc.endswith("." + fh) for fh in FREE_HOSTING_PLATFORMS)
+    is_shared_document = netloc in SHARED_DOCUMENT_HOSTS
 
     label_tokens = set(re.split(r"[\-_\d]+", to_ascii_skeleton(label)))
     has_deceptive_keywords = (
@@ -568,6 +582,7 @@ def parse_url_components(raw_url: str) -> Dict[str, Any]:
         "is_high_entropy": is_high_entropy,
         "entropy": entropy,
         "is_free_hosting": is_free_hosting,
+        "is_shared_document": is_shared_document,
         "is_truncated": truncated,
         "unshortened_url": unshortened_url,
         "unshortened_domain": unshortened_domain,
@@ -587,7 +602,7 @@ def extract_urls(text_content: str) -> List[str]:
     seen = set()
     # Ordinary e-mail addresses are not links ('contact.us@company.com' must not yield 'contact.us').
     # An '@' followed by a path ('venmo.com@evil.link/claim') is a disguised link and is kept.
-    text_content = _EMAIL_ADDRESS_RE.sub(" ", text_content or "")
+    text_content = _EMAIL_ADDRESS_RE.sub(" ", refang(text_content or ""))
     for m in URL_REGEX.finditer(text_content):
         cleaned = m.group(0).strip(".,;:!?()[]{}<>\"'\r\n ")
         if len(cleaned) <= 4 or "." not in cleaned:
@@ -624,7 +639,7 @@ def locate_urls(
             u["box"] = next((q.get("box") for q in qr_detections if (q.get("payload") or "").strip()[:2048] == raw), None)
             continue
         for line in ocr_lines or []:
-            text, box = line.get("text") or "", line.get("box")
+            text, box = refang(line.get("text") or ""), line.get("box")
             at = text.find(raw)
             if at < 0 or not box:
                 continue
@@ -711,6 +726,7 @@ def analyze_extracted_urls(
             "is_high_entropy": props["is_high_entropy"],
             "entropy": props["entropy"],
             "is_free_hosting": props["is_free_hosting"],
+            "is_shared_document": props["is_shared_document"],
             "is_truncated": props["is_truncated"],
             "unshortened_url": props["unshortened_url"],
             "unshortened_domain": props["unshortened_domain"],

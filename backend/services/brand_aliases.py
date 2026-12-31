@@ -88,6 +88,16 @@ CASE_SENSITIVE_ALIASES = {
     "outlook", "amazon", "pea", "ais", "dsi", "ttb", "bbl", "ktb", "gsb", "scb", "messenger", "telegram"
 }
 
+# Hosts below an official domain where anybody can publish a page. The address says nothing about who wrote it.
+USER_PUBLISHED_HOSTS = {"sites.google.com"}
+# Hosts for shared forms and documents: normal in daily life, but not a statement by the brand that runs them
+SHARED_DOCUMENT_HOSTS = {"docs.google.com", "forms.gle", "forms.office.com"}
+
+_OPEN_HOST_PATTERN = re.compile(
+    r"(?<![\w.-])(?:" + "|".join(re.escape(h) for h in sorted(USER_PUBLISHED_HOSTS | SHARED_DOCUMENT_HOSTS)) + r")(?![\w-])",
+    re.IGNORECASE
+)
+
 _ALIAS_PATTERN_CACHE: Dict[Tuple[str, str], "re.Pattern[str]"] = {}
 
 
@@ -122,6 +132,8 @@ def _alias_pattern(alias: str) -> "re.Pattern[str]":
 
 def find_brand_mention(brand_name: str, text: str) -> Optional[int]:
     """Returns the character position of the first mention of the brand in `text`, or None."""
+    # 'sites.google.com' in a link does not mean that the message speaks for Google
+    text = _OPEN_HOST_PATTERN.sub(lambda m: " " * len(m.group(0)), text)
     best: Optional[int] = None
     for alias in aliases_for(brand_name):
         m = _alias_pattern(alias).search(text)

@@ -187,9 +187,12 @@ def is_thai_national_id(number: str) -> bool:
 
 _CARD_PATTERN = re.compile(r"(?<![\d-])(?:\d[ -]?){12,18}\d(?![\d-])")
 _THAI_ID_PATTERN = re.compile(r"(?<![\d-])\d[ -]?\d{4}[ -]?\d{5}[ -]?\d{2}[ -]?\d(?![\d-])")
+# Codes are often shown in two halves so that they are easier to read: '123-456', '482 913'
+_SPLIT_CODE = r"\d{3,4}[ -]\d{3,4}"
 _SECRET_PATTERN = re.compile(
-    r"(?i)(\b(?:password|passcode|pin|secret|otp|cvv|cvc|verification\s+code|security\s+code)|รหัสผ่าน|รหัส\s*otp|รหัสยืนยัน)"
-    r"(\s*(?:is|คือ)?\s*[:=]\s*|\s+is\s+|\s*คือ\s*|\s+)([^\s]+)"
+    r"(?i)(\b(?:password|passwd|passcode|pin|secret|otp|cvv|cvc|verification\s+code|security\s+code"
+    r"|contraseña|mot\s+de\s+passe|passwort)|รหัสผ่าน|รหัส\s*otp|รหัสยืนยัน|密码|パスワード)"
+    r"(\s*(?:is|คือ)?\s*[:=：]\s*|\s+is\s+|\s*คือ\s*|\s+)(" + _SPLIT_CODE + r"(?!\w)|[^\s]+)"
 )
 # Secrets carried in a link: only the value is hidden, the rest of the address stays readable
 _URL_SECRET_PATTERN = re.compile(
@@ -198,10 +201,10 @@ _URL_SECRET_PATTERN = re.compile(
 )
 # "482913 is your verification code" / "Your code is 482913" / "รหัส OTP ของคุณคือ 482913"
 _CODE_BEFORE_LABEL_PATTERN = re.compile(
-    r"(?i)(?<![\w-])(?:[a-z]{1,2}-)?\d{4,8}(?=\s+is\s+(?:your|the|my)\b[^.\n]{0,40}?\b(?:otp|code|pin|passcode|password)\b)"
+    r"(?i)(?<![\w-])(?:" + _SPLIT_CODE + r"|(?:[a-z]{1,2}-)?\d{4,8})(?=\s+is\s+(?:your|the|my)\b[^.\n]{0,40}?\b(?:otp|code|pin|passcode|password)\b)"
 )
 _CODE_AFTER_LABEL_PATTERN = re.compile(
-    r"(?i)((?:\b(?:otp|code|pin|passcode)(?:\s+is\s*:?|\s*[:=])\s*)|(?:รหัส|otp)[^\d\n]{0,30}(?:คือ|:)\s*)((?:[a-z]{1,2}-)?\d{4,8})(?!\w)"
+    r"(?i)((?:\b(?:otp|code|pin|passcode)(?:\s+is\s*:?|\s*[:=])\s*)|(?:รหัส|otp)[^\d\n]{0,30}(?:คือ|:)\s*)(" + _SPLIT_CODE + r"|(?:[a-z]{1,2}-)?\d{4,8})(?!\w)"
 )
 MASK = "********"
 
@@ -233,7 +236,7 @@ def mask_pii(text: str) -> str:
             return match.group(0)
         # Only mask things that look like a secret value, not the next ordinary word
         looks_secret = (
-            bool(re.search(r"\d", value)) or separator.endswith((":", "=")) or
+            bool(re.search(r"\d", value)) or separator.endswith((":", "=", "：")) or
             (len(value) >= 8 and value.lower() != value and value.upper() != value)
         )
         return f"{match.group(1)}: {MASK}" if looks_secret else match.group(0)

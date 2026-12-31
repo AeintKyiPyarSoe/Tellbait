@@ -84,9 +84,9 @@ All settings are optional environment variables.
 ## What it checks
 
 - **Two input modes:** drag-and-drop or paste a screenshot (`Ctrl + V`), or switch to **Copied Text** to check an SMS, e-mail, chat message or link without an image (`POST /api/v1/scan/text`).
-- **OCR with Thai support:** RapidOCR on ONNX Runtime with a bundled Thai+Latin model and PyThaiNLP word segmentation; a CJK+Latin model and Windows OCR are fallbacks. Small or low-contrast screenshots are upscaled / enhanced before OCR.
+- **OCR with Thai support:** RapidOCR on ONNX Runtime with a bundled Thai+Latin model and PyThaiNLP word segmentation; a CJK+Latin model and Windows OCR are fallbacks. Small or low-contrast screenshots are upscaled / enhanced before OCR, and phone photos stored sideways are turned upright.
 - **Text scam archetypes (scored once per message):** urgency and threats, credential requests, OTP / password hand-over, fake parcel problems, payment demands, fake invoices with call-back numbers, loans and tax refunds, prizes, job and investment schemes, family impersonation ("Hi Mum"), gift-card requests, police / court coercion, blackmail, remote-access app installs, account-deletion threats.
-- **Link analysis (offline):** lookalike and typosquatted brand domains (`paypa1.com`, `micros0ft-support.com`, `apple.com.verify.net`), Unicode homoglyphs and Punycode, raw IP hosts, the `user@host` disguise, risky TLDs, free-hosting platforms, random-looking domains, link shorteners and truncated links. Every link finding is marked at the link's position on the screenshot. Understands two-level suffixes such as `co.th` and `co.uk`.
+- **Link analysis (offline):** lookalike and typosquatted brand domains (`paypa1.com`, `micros0ft-support.com`, `apple.com.verify.net`), Unicode homoglyphs and Punycode, raw IP hosts, the `user@host` disguise, risky TLDs, free-hosting platforms (including Google Sites), random-looking domains, link shorteners and truncated links. Links broken on purpose (`hxxps://example[.]xyz`) are read as well. Every link finding is marked at the link's position on the screenshot. Understands two-level suffixes such as `co.th` and `co.uk`.
 - **Brand verification (60 brands):** Thai banks (KBank, SCB, Krungthai, Bangkok Bank, Krungsri, GSB, TTB), couriers (Thailand Post, Flash Express, Kerry, J&T), telcos, Thai government agencies, and global brands. A brand is recognised from its written name; its claimed links are compared with its official domains.
 - **Interface element detection:** OpenCV contour analysis finds input boxes and solid buttons/banners and links them to the OCR text, so a "Password" label only counts as a credential form when an input box is really there.
 - **QR code checks:** decodes every QR code in the image, tells you which website it opens, and analyses the embedded link or dangerous action scheme (such as `intent://`, `sms:`, `smsto:`, `tel:`, `data:`, `javascript:`).
@@ -94,7 +94,7 @@ All settings are optional environment variables.
 - **Interactive result:** numbered frames match the numbered finding cards; zoom with the buttons or `Ctrl` + mouse wheel, drag to move, and use the keyboard for every control.
 - **Risk score 0-100** in four tiers (Low 0-25, Medium 26-50, High 51-75, Critical 76-100), with every contributing indicator, its weight and (for screenshots) its position on the image.
 - **Bilingual advice (Thai / English)** tailored to the scam type, for example "never share an OTP" or "call your relative on their usual number".
-- **PII masking:** card numbers, Thai national IDs and password / PIN / OTP values are masked before anything is stored or returned, including codes that stand before their label ("482913 is your code") and codes inside links.
+- **PII masking:** card numbers, Thai national IDs and password / PIN / OTP values are masked before anything is stored or returned, including codes that stand before their label ("482913 is your code"), codes in two halves ("123-456") and codes inside links.
 
 ## How it works
 
@@ -174,7 +174,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 python -m pytest tests/ -v
 ```
 
-The suite has 211 tests. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
+The suite has 238 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Linux after every code change. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
 
 | File | Covers |
 | :--- | :--- |
@@ -188,7 +188,7 @@ The suite has 211 tests. It uses a temporary database and storage folder and mak
 | `tests/test_detection_accuracy.py` | 29 scam and 18 legitimate messages end-to-end, typosquats, false-positive guards, visual grounding |
 | `tests/test_security.py` | Cross-site and host checks, upload hardening, SSRF guards, PII storage, purge |
 | `tests/test_api.py` | Health, samples, scan upload, feedback |
-| `tests/test_v13_regressions.py` | Problems fixed in v1.3: masking, slow input, false alarms, QR codes, explanations, simultaneous scans, launcher |
+| `tests/test_v13_regressions.py` | Problems fixed in v1.3 releases: masking, slow input, false alarms, QR codes, explanations, simultaneous scans, launcher, sideways photos, broken links, shared pages |
 
 ### Detection quality
 
@@ -235,7 +235,7 @@ ScamLens/
 │   └── routers/                         # scan.py, feedback.py, samples.py
 ├── frontend/                            # index.html, css/style.css, js/app.js, js/canvas_inspector.js
 ├── samples/                             # Demo screenshot generator & images
-├── tests/                               # 211 automated tests
+├── tests/                               # 238 automated tests
 ├── run.py                               # One-command launcher
 ├── ScamLens.spec                        # PyInstaller build definition
 ├── CHANGELOG.md                         # What changed in each version

@@ -176,7 +176,11 @@ def calculate_scam_risk(
                 worst_total, worst_signals, worst_box = total, sigs, u.get("box")
     for rank, (weight, code, category, title, expl) in enumerate(worst_signals[:2]):
         add(code, category, weight if rank == 0 else weight // 2, title, expl, worst_box)
-    has_untrusted_link = bool(worst_signals)
+    # A form or document that anyone can share is harmless by itself, but it is no proof of a genuine
+    # sender either, and no place to ask for a password or payment (see step 6).
+    has_untrusted_link = bool(worst_signals) or any(
+        u.get("is_shared_document") or (u.get("destination") or {}).get("is_shared_document") for u in url_results
+    )
 
     # 3b. URL Shortener & Truncation Checks
     for u in url_results:

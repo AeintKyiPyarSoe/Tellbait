@@ -2,7 +2,6 @@
 FastAPI router providing pre-packaged sample scam screenshots for 1-click testing.
 """
 
-from pathlib import Path
 from typing import List
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse

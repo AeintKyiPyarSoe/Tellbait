@@ -83,7 +83,6 @@ def create_sample_netflix_sms(out_path: Path):
     draw = ImageDraw.Draw(img)
 
     font_header = get_font(20)
-    font_sender = get_font(18)
     font_sms = get_font(17)
 
     # Mobile Chat Top Bar

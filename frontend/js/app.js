@@ -201,6 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (fileInput) {
+    // Without this, choosing the same file again after a failed scan would do nothing
+    fileInput.addEventListener("click", () => { fileInput.value = ""; });
     fileInput.addEventListener("change", (e) => {
       if (e.target.files && e.target.files[0]) {
         uploadAndAnalyze(e.target.files[0]);

@@ -4,7 +4,6 @@ Renders semantic bounding boxes and synchronized layman indicators on the screen
 Implements FR-XAI-01 through FR-XAI-05 and AC-XAI-01 to AC-XAI-03.
 """
 
-from pathlib import Path
 from typing import Dict, Any, List, Tuple
 import cv2
 import numpy as np
@@ -202,5 +201,10 @@ def generate_visual_overlay(
     out_filename = f"annotated_{safe_id}.png"
     out_path = settings.ANNOTATED_DIR / out_filename
     
-    cv2.imwrite(str(out_path), annotated)
+    # cv2.imwrite() cannot open paths with non-ASCII letters on Windows (for example a Thai folder
+    # name) and only returns False, so the picture is encoded in memory and written by Python.
+    encoded_ok, png = cv2.imencode(".png", annotated)
+    if not encoded_ok:
+        raise RuntimeError("The annotated picture could not be encoded")
+    out_path.write_bytes(png.tobytes())
     return str(out_path)

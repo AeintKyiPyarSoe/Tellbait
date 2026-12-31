@@ -1,6 +1,6 @@
 """
-Regression tests for the problems fixed in v1.3.0. Nearly all of them fail on v1.2.0; the others guard
-behaviour next to a fix.
+Regression tests for the problems fixed in v1.3.0 and later 1.3 releases. Nearly all of them fail on the
+version before the fix; the others guard behaviour next to a fix.
 """
 
 import http.server
@@ -19,13 +19,15 @@ from PIL import Image, ImageDraw
 
 import run as launcher
 from backend import config
-from backend.database.connection import init_db
+from backend.database.connection import SessionLocal, init_db
+from backend.database.models import BrandDomainModel, BrandModel
 from backend.main import app
 from backend.routers.samples import SAMPLE_METADATA
 from backend.services import ocr_engine, qr_decoder
+from backend.services.image_preprocessor import process_and_save_image
 from backend.services.nlp_analyzer import analyze_text_semantics, split_sentences
 from backend.services.ocr_engine import mask_pii
-from backend.services.url_analyzer import extract_urls, find_lookalike_brand
+from backend.services.url_analyzer import extract_urls, find_lookalike_brand, locate_urls
 from backend.services.xai_generator import generate_visual_overlay
 from samples.generate_samples import generate_all_samples
 
@@ -297,3 +299,121 @@ def test_feedback_accuracy_is_asked_not_copied():
     script = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
     assert 'name="accuracy"' in html
     assert "perceived_accuracy_rating: accuracy" in script
+
+
+def test_the_same_file_can_be_chosen_again_after_a_failed_scan():
+    script = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    assert 'fileInput.addEventListener("click", () => { fileInput.value = ""; });' in script
+
+
+# --- Fixed in v1.3.3 ------------------------------------------------------------------------------
+
+def test_overlay_is_saved_in_a_folder_with_a_thai_name(tmp_path, monkeypatch):
+    folder = tmp_path / "โปรแกรม"
+    folder.mkdir()
+    monkeypatch.setattr(config.settings, "ANNOTATED_DIR", folder)
+    path = Path(generate_visual_overlay(np.full((200, 300, 3), 255, np.uint8), {"indicators": []}, "abc"))
+    assert path.parent == folder
+    with Image.open(path) as saved:
+        assert saved.size == (300, 200)
+
+
+@pytest.mark.parametrize("orientation, turn", [(3, Image.Transpose.ROTATE_180), (6, Image.Transpose.ROTATE_90),
+                                               (8, Image.Transpose.ROTATE_270)])
+def test_a_photo_stored_sideways_is_turned_upright(orientation, turn):
+    upright = Image.new("RGB", (400, 200), "white")
+    ImageDraw.Draw(upright).rectangle((0, 0, 100, 50), fill="black")  # dark corner at the top left
+    exif = Image.Exif()
+    exif[0x0112] = orientation
+    out = io.BytesIO()
+    upright.transpose(turn).save(out, "JPEG", exif=exif)
+
+    result = process_and_save_image(out.getvalue())
+    assert (result["width"], result["height"]) == (400, 200)
+    assert result["np_image"][25, 50].max() < 60
+    assert result["np_image"][175, 350].min() > 200
+
+
+def test_a_16_bit_grey_picture_keeps_its_contents():
+    grey = np.full((100, 200), 65535, np.uint16)
+    grey[:50] = 20000
+    result = process_and_save_image(_png(Image.fromarray(grey)))
+    assert result["np_image"][10, 10].max() < 100
+    assert result["np_image"][90, 10].min() > 250
+
+
+def test_brand_domains_of_an_older_database_are_brought_up_to_date():
+    with SessionLocal() as db:
+        lazada = db.query(BrandModel).filter(BrandModel.brand_name == "Lazada Thailand").one()
+        brand_id = lazada.brand_id
+        lazada.domains = [BrandDomainModel(domain_pattern="old-address.example", is_primary=True)]
+        db.commit()
+    init_db()
+    with SessionLocal() as db:
+        lazada = db.query(BrandModel).filter(BrandModel.brand_name == "Lazada Thailand").one()
+        assert lazada.brand_id == brand_id  # earlier scans still point at the same brand
+        assert {d.domain_pattern for d in lazada.domains} == {"lazada.co.th", "lazada.com"}
+        assert [d.domain_pattern for d in lazada.domains if d.is_primary] == ["lazada.co.th"]
+    result = _scan_text("Lazada: your order has shipped. Track it: https://www.lazada.co.th/orders")
+    assert "IND_BRAND_IMPERSONATION" not in _codes(result)
+
+
+@pytest.mark.parametrize("written, link", [
+    ("Verify: hxxps://paypa1[.]com/login", "https://paypa1.com/login"),
+    ("Go to hxxp[:]//evil-login[.]xyz now", "http://evil-login.xyz"),
+    ("Open paypa1(.)com/login", "paypa1.com/login"),
+])
+def test_links_broken_on_purpose_are_still_read(written, link):
+    assert extract_urls(written) == [link]
+
+
+def test_a_broken_link_scores_like_the_real_one_and_is_marked():
+    assert _scan_text("Verify: hxxps://paypa1[.]com/login")["risk_assessment"]["composite_risk_score"] == \
+        _scan_text("Verify: https://paypa1.com/login")["risk_assessment"]["composite_risk_score"] > 50
+    found = [{"full_url": "https://paypa1.com/login", "source_type": "OCR_TEXT"}]
+    box = {"xmin": 0.1, "ymin": 0.1, "xmax": 0.9, "ymax": 0.2}
+    locate_urls(found, [{"text": "Verify: hxxps://paypa1[.]com/login", "box": box}], [])
+    assert found[0]["box"]["xmin"] > 0.1
+
+
+def test_a_google_sites_page_is_not_trusted_as_google():
+    phish = _scan_text("Your PayPal account is limited. Restore access: https://sites.google.com/view/paypal-restore")
+    assert {"IND_FREE_HOSTING_ABUSE", "IND_BRAND_IMPERSONATION"} <= set(_codes(phish))
+    assert phish["risk_assessment"]["severity_tier"] in ("HIGH", "CRITICAL")
+    assert "Fake PayPal Impersonation" in [i["title"] for i in phish["risk_assessment"]["indicators"]]
+    # A class page is mentioned as free hosting, but not as an imitation of Google
+    harmless = _scan_text("Our class page is at https://sites.google.com/view/grade5")
+    assert harmless["risk_assessment"]["severity_tier"] == "LOW"
+    assert set(_codes(harmless)) == {"IND_FREE_HOSTING_ABUSE"}
+
+
+def test_a_shared_form_is_no_place_for_a_password():
+    phish = _scan_text("Dear staff, confirm your password at https://docs.google.com/forms/d/e/1FAx/viewform")
+    assert "IND_REQUEST_VIA_UNTRUSTED_LINK" in _codes(phish)
+    assert phish["risk_assessment"]["severity_tier"] == "MEDIUM"
+    harmless = _scan_text("Please answer our class survey: https://docs.google.com/forms/d/e/1FAx/viewform")
+    assert harmless["risk_assessment"]["composite_risk_score"] == 0
+
+
+@pytest.mark.parametrize("text, secret", [
+    ("OTP: 482 913", "913"),
+    ("Your WhatsApp code: 123-456", "456"),
+    ("482-913 is your verification code", "913"),
+    ("รหัส OTP คือ 482 913", "913"),
+    ("PIN 4821 7730", "7730"),
+    ("passwd=abc123", "abc123"),
+    ("contraseña: gato123", "gato123"),
+    ("Mot de passe : chat123", "chat123"),
+    ("Passwort: hund123", "hund123"),
+    ("密码：mao123", "mao123"),
+    ("パスワード：neko123", "neko123"),
+])
+def test_codes_in_two_halves_and_other_password_labels_are_masked(text, secret):
+    assert secret not in mask_pii(text)
+
+
+@pytest.mark.parametrize("text", [
+    "Call 081-234-5678 for help", "Order 123-456 has shipped", "Meet at gate 12 at 10 30",
+])
+def test_ordinary_numbers_are_not_masked(text):
+    assert mask_pii(text) == text

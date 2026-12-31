@@ -5,10 +5,10 @@ Implements FR-BRD-01 to FR-BRD-05 and AC-BRD-01 to AC-BRD-03.
 """
 
 import re
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from sqlalchemy.orm import Session
 from backend.database.models import BrandModel
-from backend.services.brand_aliases import find_brand_mention
+from backend.services.brand_aliases import SHARED_DOCUMENT_HOSTS, USER_PUBLISHED_HOSTS, find_brand_mention
 
 FREE_EMAIL_DOMAINS = {
     "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "aol.com", "yandex.com", "mail.com",
@@ -112,9 +112,12 @@ def verify_brand_integrity(
         if not host:
             continue
 
-        if _host_matches(host, claimed_domains) or root in claimed_domains:
+        if host in SHARED_DOCUMENT_HOSTS:
+            continue  # anyone can share a form or document there: not evidence either way
+        user_published = host in USER_PUBLISHED_HOSTS
+        if not user_published and (_host_matches(host, claimed_domains) or root in claimed_domains):
             authentic_found = True
-        elif _host_matches(host, all_official) or root in all_official:
+        elif not user_published and (_host_matches(host, all_official) or root in all_official):
             continue  # official site of a different known brand: not evidence either way
         elif url_item.get("is_shortener") and not dest.get("netloc"):
             continue  # unresolved short link: reported separately by the risk engine

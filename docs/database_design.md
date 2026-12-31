@@ -47,7 +47,7 @@ graph TD
 
 ### 1.2 Privacy-by-Design Principles
 - **No Unconsented Long-Term Image Storage:** Screenshots are processed in memory or ephemeral cache, converted into non-reversible mathematical representations (bounding coordinates, domain names, risk scores), and purged.
-- **PII Scrubbing:** Text extracted via OCR passes through regex scrubbing routines (masking 16-digit credit cards, passwords, phone numbers) before write operations occur in `ocr_extractions`.
+- **PII Scrubbing:** Text extracted via OCR passes through regex scrubbing routines (masking payment card numbers, Thai national IDs, and password / PIN / OTP values; phone numbers and e-mail addresses are kept) before write operations occur in `ocr_extractions`.
 - **IP Anonymization:** Client IP addresses are hashed using SHA-256 with a daily rotating salt before storage, preventing individual tracking.
 
 ---

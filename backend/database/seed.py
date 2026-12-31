@@ -409,15 +409,23 @@ KNOWN_MALICIOUS_DOMAINS = [
     {"domain": "flashexpress-claim.xyz", "provider": "ScamLens demo list", "score": 98}
 ]
 
-def seed_brand_catalog(db: Session, force_refresh: bool = False):
-    """Populates or updates the database with the default brands."""
-    existing_count = db.query(BrandModel).count()
-    if existing_count >= len(COMPREHENSIVE_BRANDS) and not force_refresh:
-        return
-    
+def seed_brand_catalog(db: Session):
+    """
+    Adds missing brands and brings the official domains of existing ones up to date. Runs at every start:
+    the link analyzer reads the list above directly, so a database written by an older version would
+    otherwise disagree with it and report a newly added official site as an imitation.
+    """
+    existing_brands = {b.brand_name: b for b in db.query(BrandModel).all()}
+
     for brand_data in COMPREHENSIVE_BRANDS:
-        existing = db.query(BrandModel).filter(BrandModel.brand_name == brand_data["name"]).first()
-        if not existing:
+        existing = existing_brands.get(brand_data["name"])
+        if existing:
+            wanted = [dom.lower() for dom in brand_data["domains"]]
+            if sorted(d.domain_pattern for d in existing.domains) != sorted(wanted):
+                existing.domains = [
+                    BrandDomainModel(domain_pattern=dom, is_primary=(idx == 0)) for idx, dom in enumerate(wanted)
+                ]
+        else:
             brand = BrandModel(
                 brand_name=brand_data["name"],
                 category=brand_data["category"],

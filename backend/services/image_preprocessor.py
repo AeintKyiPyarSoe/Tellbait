@@ -8,7 +8,7 @@ import io
 import uuid
 import warnings
 from typing import Dict, Any
-from PIL import Image
+from PIL import Image, ImageOps
 import cv2
 import numpy as np
 from fastapi import HTTPException, status
@@ -74,6 +74,11 @@ def process_and_save_image(file_bytes: bytes, filename: str = "") -> Dict[str, A
             if getattr(image, "is_animated", False):
                 image.seek(0)
             image.load()
+            # Phones store a photo sideways and add a note on how to turn it. Text can only be read
+            # (and positions only match) once the picture itself is upright.
+            image = ImageOps.exif_transpose(image)
+            if image.mode.startswith("I;16"):  # 16-bit grey: Pillow's own conversion turns it all white
+                image = Image.fromarray((np.asarray(image) >> 8).astype(np.uint8))
     except HTTPException:
         raise
     except Exception:

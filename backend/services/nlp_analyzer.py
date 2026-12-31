@@ -47,8 +47,8 @@ URGENCY_PATTERNS = [
 CREDENTIAL_PATTERNS = [
     # English
     r"(?i)\b(?:enter\s+(?:your\s+)?(?:password|pin|passcode|security\s+code|credentials))\b",
-    r"(?i)\b(?:verify\s+(?:your\s+)?(?:account|identity|credentials|ownership|profile|seed\s+phrase|wallet))\b",
-    r"(?i)\b(?:confirm\s+(?:your\s+)?(?:billing|credit\s+card|cvv|bank\s+details|ssn|social\s+security|credentials|identity|account|details|information))\b",
+    r"(?i)\b(?:verify\s+(?:your\s+)?(?:account|identity|password|credentials|ownership|profile|seed\s+phrase|wallet))\b",
+    r"(?i)\b(?:confirm\s+(?:your\s+)?(?:billing|password|credit\s+card|cvv|bank\s+details|ssn|social\s+security|credentials|identity|account|details|information))\b",
     r"(?i)\b(?:log\s*in\s+to\s+(?:verify|restore|unlock|reactivate|confirm|resolve))\b",
     r"(?i)\b(?:security\s+(?:check|verification|update|challenge|prompt))\b",
     r"(?i)\b(?:reset\s+(?:your\s+)?password|update\s+(?:your\s+)?login)\b",
@@ -287,7 +287,7 @@ CURRENCY_REGEX = re.compile(
     re.IGNORECASE
 )
 
-_URL_HINT_REGEX = re.compile(r"(?i)https?://|www\.|\b[a-z0-9-]{1,63}\.(?:com|net|org|xyz|top|cc|co|io|me|ly|th|info|app|dev|shop|online|site|link|icu|cfd)\b")
+_URL_HINT_REGEX = re.compile(r"(?i)h(?:tt|xx)ps?://|www\.|\b[a-z0-9-]{1,63}\.(?:com|net|org|xyz|top|cc|co|io|me|ly|th|info|app|dev|shop|online|site|link|icu|cfd)\b")
 
 
 _FEE_CUE_REGEX = re.compile(r"(?i)\b(?:processing|release|advance|activation)\s+fee\b")

@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.3 (December 2026)
+
+### Fixed: wrong or missing results
+- Phone photos that are stored sideways could not be read, so a clear scam could score 0. They are now turned upright before the check.
+- Links that are broken on purpose, such as `hxxps://example[.]xyz`, were ignored in messages and screenshots.
+- A page on Google Sites, where anyone can publish, was trusted as an official Google address and lowered the score. It is now treated like other free hosting.
+- A shared form or document (Google Docs and Forms, Microsoft Forms) no longer lowers the score, and a request for a password or payment there is reported.
+- "Confirm your password" and "verify your password" were not recognised as requests for a password.
+- A database from an older version kept its old list of official websites, so a newly added official address could be reported as an imitation.
+- 16-bit grey pictures turned completely white.
+
+### Fixed: privacy
+- One-time codes written in two halves ("123-456", "482 913") were stored fully or partly unmasked.
+- Values after `passwd` and after the Spanish, French, German, Chinese and Japanese words for "password" were stored unmasked.
+
+### Fixed: errors
+- The annotated picture was missing when ScamLens was in a folder with Thai or other non-English letters in its name.
+- Choosing the same file again after a failed scan did nothing.
+
+### Changed
+- The automatic check now runs after every code change, and also on Python 3.12 and on Linux.
+- 27 new tests (238 in total).
+
 ## 1.3.2 (December 2026)
 
 ### Fixed
