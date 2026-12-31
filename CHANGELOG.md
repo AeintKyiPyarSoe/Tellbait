@@ -21,6 +21,7 @@
 
 ### Changed
 - The automatic check now runs after every code change, and also on Python 3.12 and on Linux.
+- The README names the QR code library that Linux needs (`libzbar0`). Without it, some QR codes were missed.
 - 27 new tests (238 in total).
 
 ## 1.3.2 (December 2026)

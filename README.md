@@ -52,7 +52,7 @@ The program keeps its database and temporary screenshots in its own folder. It i
 
 ### Option B: Run from source
 
-You need Python 3.12 or 3.13 and a modern browser. Windows 10/11 (64-bit) is the main platform. The source version also runs on Linux, without the Windows OCR fallback.
+You need Python 3.12 or 3.13 and a modern browser. Windows 10/11 (64-bit) is the main platform. The source version also runs on Linux, without the Windows OCR fallback. On Linux, first install the QR code library with `sudo apt install libzbar0`; without it, some QR codes are missed.
 
 ```
 git clone https://github.com/AeintKyiPyarSoe/ScamLens.git
