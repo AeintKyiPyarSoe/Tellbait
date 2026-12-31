@@ -42,6 +42,14 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 - **Then** the system SHALL apply adaptive histogram equalization (CLAHE),
 - **And** forward the enhanced copy to the OCR pipeline while retaining the original for visual display.
 
+#### AC-IMG-04: Sideways Phone Photos
+- **Scenario:** A phone stores the photo sideways and adds an EXIF note on how to turn it.
+- **Given** a JPEG photo with an EXIF orientation other than normal,
+- **When** the preprocessor loads the image,
+- **Then** the system SHALL turn the picture upright before OCR, QR and layout analysis,
+- **And** finding positions SHALL match the upright picture shown to the user,
+- **And** an unreadable EXIF block SHALL NOT cause the scan to fail.
+
 ---
 
 ### 2.1b Copied Text Ingestion & Analysis (AC-TXT)
@@ -111,7 +119,9 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 - **Given** extracted text tokens containing a valid 16-digit credit card pattern (Luhn verified) or CV password box coordinates,
 - **When** the OCR engine structures the text output for downstream logging and storage,
 - **Then** the credit card digits MUST be masked (e.g., `****-****-****-1234`),
-- **And** password field contents MUST NOT be retained in plaintext in scan records.
+- **And** password field contents MUST NOT be retained in plaintext in scan records,
+- **And** a one-time code written in two halves (e.g., `123-456`) MUST be masked completely,
+- **And** a link that follows a password label MUST stay available to the URL analysis, with any secret inside it masked.
 
 ---
 
@@ -140,7 +150,8 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 - **Scenario:** Email or SMS screenshot contains inline links or unlinked plain text URLs.
 - **Given** OCR extracted text containing URLs or domain patterns (e.g., `paypal-update.xyz`),
 - **When** the URL extractor parses the token stream,
-- **Then** all valid FQDNs and URLs MUST be isolated, normalized, and extracted for inspection.
+- **Then** all valid FQDNs and URLs MUST be isolated, normalized, and extracted for inspection,
+- **And** links broken on purpose (e.g., `hxxps://example[.]xyz`) MUST be read as the link they stand for.
 
 #### AC-URL-02: Homoglyph & Deceptive Subdomain Detection
 - **Scenario:** Attackers disguise a domain using Cyrillic characters or nested subdomains.
@@ -151,7 +162,7 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 - **And** flag Punycode/homoglyph characters as an active threat indicator (+25 Risk Points).
 
 #### AC-URL-03: Threat Intelligence Feed Integration & Caching
-- **Scenario:** URL is listed in the local threat-intelligence list (`threat_intel_cache`; live Google Safe Browsing / PhishTank / URLhaus connectors are not implemented in v1.2).
+- **Scenario:** URL is listed in the local threat-intelligence list (`threat_intel_cache`; live Google Safe Browsing / PhishTank / URLhaus connectors are not implemented).
 - **Given** an extracted URL present in external threat blocklists,
 - **When** the threat intelligence connector queries the database/API,
 - **Then** the lookup MUST return a malicious flag within $\le 1500$ ms,
@@ -187,6 +198,14 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 - **When** the Brand Verifier evaluates the match,
 - **Then** the system MUST apply an Authenticity Discount of $-30$ points, preventing false alarms.
 
+#### AC-BRD-03: Pages Anyone Can Publish on an Official Domain
+- **Scenario:** A scam page or form is hosted below an official Google or Microsoft address.
+- **Given** a link to `sites.google.com`, or to a shared form or document (`docs.google.com`, `forms.gle`, `forms.office.com`),
+- **When** the Brand Verifier and Risk Engine evaluate the link,
+- **Then** the system MUST NOT treat it as an official link or apply the Authenticity Discount,
+- **And** a Google Sites page MUST be scored as free hosting,
+- **And** a shared form or document alone MUST NOT raise the score, but a request for a password or payment there MUST be reported.
+
 ---
 
 ### 2.7 Natural Language Processing & Social Engineering (AC-NLP)
@@ -196,7 +215,7 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 - **Given** OCR text containing phrases such as *"Your account will be suspended within 24 hours"* or *"Immediate action required"*,
 - **When** the NLP intent classifier parses the text,
 - **Then** the Urgency Indicator MUST trigger with a confidence score $\ge 0.75$,
-- **And** contribute $+15$ points to the composite risk score,
+- **And** contribute $+20$ points to the composite risk score ($+25$ for two or more distinct cues),
 - **And** highlight the urgent text span with an amber/red bounding box.
 
 #### AC-NLP-02: Fake Reward / Prize Scam Identification
@@ -354,7 +373,7 @@ ScamLens is a personal project, so there was no formal sign-off by separate revi
 
 | Area | Criteria | Status (v1.3) |
 | :--- | :--- | :--- |
-| **Automated tests** | All test suites pass | Met: 238 tests |
+| **Automated tests** | All test suites pass | Met: 248 tests |
 | **Safety wording** | The tool never calls content safe | Met: the low-risk wording is checked by an automated test |
 | **Speed** | End-to-end response $\le 3$ s ($P95$) | Met for single scans on one Windows PC (2.6 s). No 50-user load test is recorded |
 | **Detection quality** | F1 $\ge 0.92$, FNR $\le 3.5\%$ on 500 labeled screenshots | Not validated: no labeled real-world dataset exists. See SRS Section 8.3 for the small synthetic measurements |

@@ -94,7 +94,7 @@ All settings are optional environment variables.
 - **Interactive result:** numbered frames match the numbered finding cards; zoom with the buttons or `Ctrl` + mouse wheel, drag to move, and use the keyboard for every control.
 - **Risk score 0-100** in four tiers (Low 0-25, Medium 26-50, High 51-75, Critical 76-100), with every contributing indicator, its weight and (for screenshots) its position on the image.
 - **Bilingual advice (Thai / English)** tailored to the scam type, for example "never share an OTP" or "call your relative on their usual number".
-- **PII masking:** card numbers, Thai national IDs and password / PIN / OTP values are masked before anything is stored or returned, including codes that stand before their label ("482913 is your code"), codes in two halves ("123-456") and codes inside links.
+- **PII masking:** card numbers, Thai national IDs and password / PIN / OTP values are masked before anything is stored or returned, including codes that stand before their label ("482913 is your code"), codes in two halves ("123-456") and codes inside links. A link after such a label is kept, so that it can be checked.
 
 ## How it works
 
@@ -174,7 +174,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 python -m pytest tests/ -v
 ```
 
-The suite has 238 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Linux after every code change. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
+The suite has 248 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Linux after every code change. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
 
 | File | Covers |
 | :--- | :--- |
@@ -235,7 +235,7 @@ ScamLens/
 │   └── routers/                         # scan.py, feedback.py, samples.py
 ├── frontend/                            # index.html, css/style.css, js/app.js, js/canvas_inspector.js
 ├── samples/                             # Demo screenshot generator & images
-├── tests/                               # 238 automated tests
+├── tests/                               # 248 automated tests
 ├── run.py                               # One-command launcher
 ├── ScamLens.spec                        # PyInstaller build definition
 ├── CHANGELOG.md                         # What changed in each version

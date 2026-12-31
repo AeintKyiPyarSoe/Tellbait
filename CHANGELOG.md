@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.4 (December 2026)
+
+### Fixed
+- A link directly after a word such as "password:" or "PIN:" was hidden as if it were the password, so it was never checked. "Confirm your password: (scam link)" could score Low; it is now rated like any other scam link. Secrets inside such a link are still masked.
+
+### Changed
+- The documents describe the behaviour added in 1.3.3 and name the Linux requirement.
+- 10 new tests (248 in total).
+
 ## 1.3.3 (December 2026)
 
 ### Fixed: wrong or missing results

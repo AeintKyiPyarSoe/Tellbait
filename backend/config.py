@@ -55,7 +55,7 @@ def _env_int(name: str, default: int) -> int:
 
 class Settings(BaseModel):
     PROJECT_NAME: str = "ScamLens - Instant AI Scam & Phishing Verification"
-    PROJECT_VERSION: str = "1.3.3"
+    PROJECT_VERSION: str = "1.3.4"
     API_V1_STR: str = "/api/v1"
     
     # Directories

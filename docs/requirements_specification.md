@@ -88,7 +88,7 @@ graph TD
    - Manages threat feeds, evaluates false-positive logs, retrains CV models, and audits risk engine weightings.
 
 ### 2.3 Operating Environment
-- **Server Platform:** A local single-user process on the user's own computer. Windows 10/11 (64-bit) is the tested platform; Python 3.12 / 3.13; ONNX Runtime on CPU. No GPU, PyTorch or cloud service is required.
+- **Server Platform:** A local single-user process on the user's own computer. Windows 10/11 (64-bit) is the main platform; the test suite also runs on Linux (which needs the `libzbar0` library to read all QR codes); Python 3.12 / 3.13; ONNX Runtime on CPU. No GPU, PyTorch or cloud service is required.
 - **Client Web Browsers:** Google Chrome $\ge 110$, Mozilla Firefox $\ge 110$, Apple Safari $\ge 16$, Microsoft Edge $\ge 110$ (desktop and mobile viewports).
 - **Network Protocol:** The server listens on the loopback interface only (`http://127.0.0.1:8000`), so traffic never leaves the machine. If the application is ever exposed on a network it MUST be placed behind an HTTPS (TLS 1.2+) reverse proxy with authentication.
 
@@ -190,7 +190,7 @@ sequenceDiagram
 | **FR-OCR-01** | The system SHALL execute optical character recognition on uploaded screenshots using an engine with bounding polygon support. *As built:* RapidOCR on ONNX Runtime with a bundled Thai+Latin recognition model, the default CJK+Latin model as fallback, and Windows OCR (`winocr`) as a last resort. | P1 | Functional Test |
 | **FR-OCR-02** | The OCR engine SHALL output extracted raw text along with pixel-level bounding boxes and individual word/line confidence metrics. | P1 | JSON Schema Check |
 | **FR-OCR-03** | The system SHALL perform text layout reconstruction to preserve spatial relationships (headers, body text, form labels, footer notices). | P2 | Visual Inspection |
-| **FR-OCR-04** | Before anything is stored or returned, the pipeline SHALL mask payment card numbers (13-19 digits, Luhn-valid), Thai national ID numbers (13 digits, checksum-valid) and values next to password / PIN / OTP / CVV labels, in English and Thai (and values next to the word for "password" in the other supported languages), whether the value stands after the label, before it, or inside a link, and whether a code is written in one piece or two halves (`123-456`). Masking applies to the full text, to individual OCR tokens, and to quoted text inside explanations. | P1 | Security Audit |
+| **FR-OCR-04** | Before anything is stored or returned, the pipeline SHALL mask payment card numbers (13-19 digits, Luhn-valid), Thai national ID numbers (13 digits, checksum-valid) and values next to password / PIN / OTP / CVV labels, in English and Thai (and values next to the word for "password" in the other supported languages), whether the value stands after the label, before it, or inside a link, and whether a code is written in one piece or two halves (`123-456`). A link that follows such a label SHALL NOT be masked as a whole, because it must still be checked. Masking applies to the full text, to individual OCR tokens, and to quoted text inside explanations. | P1 | Security Audit |
 | **FR-OCR-05** | OCR text extraction for a $1920 \times 1080$ image SHOULD complete within about 3 seconds on a commodity CPU (design target; measured on one PC, see Section 8.3). | P2 | Performance Test |
 
 ### 4.4 QR Code Detection & Decoder Subsystem (QR)
@@ -219,7 +219,7 @@ sequenceDiagram
 
 | Req ID | Requirement Statement | Priority | Validation Method |
 | :--- | :--- | :---: | :--- |
-| **FR-BRD-01** | The system SHALL maintain a verified Brand Catalog containing authoritative brand identities, their known official domains and their written aliases (60 brands at v1.2). Logo image embeddings are not used. | P1 | Data Audit |
+| **FR-BRD-01** | The system SHALL maintain a verified Brand Catalog containing authoritative brand identities, their known official domains and their written aliases (60 brands). The official domains in an existing database are brought up to date at every start. Logo image embeddings are not used. | P1 | Data Audit |
 | **FR-BRD-02** | When a `brand_logo` is detected by the CV subsystem, the system SHALL identify the corresponding authoritative entity (e.g., Logo: "PayPal" $\rightarrow$ Authoritative Domain: `paypal.com`). | P1 | Integration Test |
 | **FR-BRD-03** | The system SHALL compare all extracted URLs against the authoritative domains of every brand claimed in the content. A link to the official site of a *different* catalog brand, or to a shared form or document (`docs.google.com`, `forms.gle`, `forms.office.com`), is treated as neutral, not as impersonation. Brand selection SHALL be deterministic. | P1 | Automated Test |
 | **FR-BRD-04** | If a brand is claimed (wordmark on screen, name in the text, or a link imitating it) AND an extracted link does not belong to any official catalog domain, the system MUST flag a **Brand Impersonation Violation** (+25 Risk Points). | P1 | Acceptance Test |
@@ -254,7 +254,7 @@ $$\text{Risk Score} = \min\left(100, \sum_{i=1}^{n} w_i \cdot I_i \right)$$
 - Password Field or Credential Form Detection ($I_{\text{form}}$): $+20$
 - Text archetypes, each counted once per message (weight for one cue / for two or more distinct cues): Urgency $20/25$; Credential request $25/35$; Parcel problem $25/35$; Payment demand $20/30$; Account-deletion threat $25/35$; Prize lure $25/40$; Loan / refund lure $30/50$; Job / investment scheme $30/55$; Remote-access app $30/50$; Gift-card request $30/55$; Family impersonation $35/60$; Blackmail $25/60$; OTP / password hand-over $55$; Fake invoice with call-back $55$; Police / court coercion directed at the reader $60$.
 - Advisory-only mentions (bill, police, call-back number, link prompt): $+10$ to $+15$
-- Compound bonus (deadline + request + link/phone, or a sensitive request routed through an untrusted link): $+15$
+- Compound bonus (deadline + request + link/phone, or a sensitive request routed through an untrusted link, which includes a shared form or document): $+15$
 
 *These weights are defined in `backend/config.py` and `backend/services/nlp_analyzer.py`; the legacy flag-based weights (urgency $+15$, financial $+15$, prize $+10$) are still applied when a caller supplies only boolean NLP flags.*
 
@@ -361,7 +361,7 @@ $$\text{Risk Score} = \min\left(100, \sum_{i=1}^{n} w_i \cdot I_i \right)$$
 
 | Requirement ID | Subsystem | Design Phase Target | Verification Method | Acceptance Criterion Ref |
 | :--- | :--- | :--- | :--- | :--- |
-| **FR-IMG-01 - 05** | Ingestion & Preprocessing | `backend/services/image_preprocessor.py` | Unit & Integration Test | AC-IMG-01 to AC-IMG-03 |
+| **FR-IMG-01 - 05** | Ingestion & Preprocessing | `backend/services/image_preprocessor.py` | Unit & Integration Test | AC-IMG-01 to AC-IMG-04 |
 | **FR-CV-01 - 05** | Computer Vision (OpenCV + OCR grounding) | `backend/services/cv_detector.py` | Unit Tests | AC-CV-01 to AC-CV-04 |
 | **FR-OCR-01 - 05** | OCR Text Extraction | `backend/services/ocr_engine.py` | Integration Test | AC-OCR-01 to AC-OCR-03 |
 | **FR-QR-01 - 04** | QR Detection & Decoding | `backend/services/qr_decoder.py` | Unit & Functional Test | AC-QR-01 to AC-QR-03 |

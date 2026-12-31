@@ -208,6 +208,17 @@ _CODE_AFTER_LABEL_PATTERN = re.compile(
 )
 MASK = "********"
 
+def _is_link(value: str) -> bool:
+    """True when the whole value is a link, as in 'Confirm your password: https://example.com/login'."""
+    from backend.services.url_analyzer import extract_urls, refang
+    if "." not in value:
+        return False
+    value = refang(value)
+    links = extract_urls(value)
+    if len(links) != 1 or not value.startswith(links[0]):
+        return False
+    return not re.search(r"[A-Za-z0-9]", value[len(links[0]):])
+
 def mask_pii(text: str) -> str:
     """
     Masks sensitive values before anything is stored or returned (FR-OCR-04 / AC-OCR-02):
@@ -232,7 +243,9 @@ def mask_pii(text: str) -> str:
     def secret_replacer(match):
         value = match.group(3)
         separator = match.group(2).strip()
-        if value.startswith(MASK):
+        # A link after the label is where the reader should type the password, not the password itself.
+        # Hiding it would keep it from being checked. Secrets inside the link are already masked above.
+        if value.startswith(MASK) or _is_link(value):
             return match.group(0)
         # Only mask things that look like a secret value, not the next ordinary word
         looks_secret = (

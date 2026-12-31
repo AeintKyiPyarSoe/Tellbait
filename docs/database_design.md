@@ -540,5 +540,5 @@ $$ LANGUAGE plpgsql;
 | Schema upgrades | Migration tool | `create_all` plus a small additive migration in `backend/database/connection.py` that adds `line_coordinates`, `threat_status` and `text_phishing_score` to databases created by older builds |
 | `sessions`, `survey_responses` | Present | `sessions` exists but is unused; `survey_responses` is not implemented (ratings are stored in `user_feedback`) |
 | Deletion | `ON DELETE CASCADE` | Same, with `PRAGMA foreign_keys=ON` and `PRAGMA secure_delete=ON` so deleted text is overwritten in the file |
-| Seed data | 10 brands | 60 brands with official domains and 16 demonstration malicious domains (`backend/database/seed.py`) |
+| Seed data | 10 brands | 60 brands with official domains and 16 demonstration malicious domains (`backend/database/seed.py`); missing brands are added and official domains are updated at every start |
 | Retention | Images 30 minutes; PII logs 30 days | Images 30 minutes; scan records 24 hours by default |

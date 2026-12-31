@@ -417,3 +417,33 @@ def test_codes_in_two_halves_and_other_password_labels_are_masked(text, secret):
 ])
 def test_ordinary_numbers_are_not_masked(text):
     assert mask_pii(text) == text
+
+
+# --- Fixed in v1.3.4 ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("message", [
+    "Your PayPal account is limited. Confirm your password: https://paypal-check.xyz/login",
+    "Your PayPal account is limited. Confirm your password: hxxps://paypal-check[.]xyz/login",
+    "Your PayPal account is limited. Reset your password\nhttps://paypa1.com/login9",
+    "Your PayPal account is limited. Enter your PIN: www.paypal-check.xyz/a1",
+])
+def test_a_link_after_a_password_label_is_still_checked(message):
+    """The link was masked as if it were the password, so it was never checked."""
+    data = _scan_text(message)
+    assert len(data["detected_urls"]) == 1
+    assert data["risk_assessment"]["severity_tier"] in ("HIGH", "CRITICAL")
+
+
+def test_an_official_link_after_a_password_label_stays_low():
+    data = _scan_text("Google: reset your password: https://accounts.google.com/reset")
+    assert data["detected_urls"][0]["root_domain"] == "google.com"
+    assert data["risk_assessment"]["severity_tier"] == "LOW"
+
+
+@pytest.mark.parametrize("secret", ["Hunter2.9x", "p4ss.word!", "http://hunter2", "https://a.com,hunter2"])
+def test_a_password_that_resembles_a_link_is_still_masked(secret):
+    assert secret not in mask_pii(f"password: {secret}")
+
+
+def test_secrets_inside_a_link_after_a_label_are_masked():
+    assert mask_pii("Your OTP: https://evil-login.top/r?otp=482913") == "Your OTP: https://evil-login.top/r?otp=********"
