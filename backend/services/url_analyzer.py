@@ -325,7 +325,7 @@ def safely_unshorten_url(url: str, timeout: Optional[float] = None) -> Optional[
             # Connect to the vetted IP, but present the real hostname for TLS (SNI + certificate check)
             conn = _PinnedHTTPSConnection(parsed.hostname, addresses[0], timeout=timeout)
             try:
-                conn.request("HEAD", path, headers={"User-Agent": "ScamLens-LinkCheck/1.0", "Accept": "*/*"})
+                conn.request("HEAD", path, headers={"User-Agent": "Tellbait-LinkCheck/1.0", "Accept": "*/*"})
                 resp = conn.getresponse()
                 location = resp.getheader("Location")
                 status = resp.status

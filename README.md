@@ -1,11 +1,11 @@
-# ScamLens
+# Tellbait
 
-[![Windows build status](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/build-windows.yml/badge.svg?branch=main)](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/build-windows.yml)
-[![Latest release](https://img.shields.io/github/v/release/AeintKyiPyarSoe/ScamLens?label=release)](https://github.com/AeintKyiPyarSoe/ScamLens/releases/latest)
+[![Windows build status](https://github.com/AeintKyiPyarSoe/Tellbait/actions/workflows/build-windows.yml/badge.svg?branch=main)](https://github.com/AeintKyiPyarSoe/Tellbait/actions/workflows/build-windows.yml)
+[![Latest release](https://img.shields.io/github/v/release/AeintKyiPyarSoe/Tellbait?label=release)](https://github.com/AeintKyiPyarSoe/Tellbait/releases/latest)
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
-[![Android build status](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/android.yml)
-[![Last commit](https://img.shields.io/github/last-commit/AeintKyiPyarSoe/ScamLens)](https://github.com/AeintKyiPyarSoe/ScamLens/commits/main)
-[![License: MIT](https://img.shields.io/github/license/AeintKyiPyarSoe/ScamLens?color=blue)](LICENSE)
+[![Android build status](https://github.com/AeintKyiPyarSoe/Tellbait/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/AeintKyiPyarSoe/Tellbait/actions/workflows/android.yml)
+[![Last commit](https://img.shields.io/github/last-commit/AeintKyiPyarSoe/Tellbait)](https://github.com/AeintKyiPyarSoe/Tellbait/commits/main)
+[![License: MIT](https://img.shields.io/github/license/AeintKyiPyarSoe/Tellbait?color=blue)](LICENSE)
 
 [![Runs on your computer](docs/images/badges/runs-locally.svg)](#security-and-privacy)
 [![Checks screenshots, text, links and QR codes](docs/images/badges/checks.svg)](#what-it-checks)
@@ -18,15 +18,15 @@
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Check a suspicious message before you trust it.** Give ScamLens a screenshot or pasted text, and it points out signs of phishing, fake login pages, brand impersonation and QR scams, with a plain-language reason for every finding.
+**Check a suspicious message before you trust it.** Give Tellbait a screenshot or pasted text, and it points out signs of phishing, fake login pages, brand impersonation and QR scams, with a plain-language reason for every finding.
 
 It runs on your own computer or Android phone, needs no account, and covers Thai and English most thoroughly. Spanish, French, German, Chinese and Japanese have basic coverage.
 
-![ScamLens result for a made-up parcel scam: a score of 100 out of 100, numbered frames on the screenshot and a reason for each finding](docs/images/scan-result.png)
+![Tellbait result for a made-up parcel scam: a score of 100 out of 100, numbered frames on the screenshot and a reason for each finding](docs/images/scan-result.png)
 
 *A demo scan of an invented parcel message. It is not a real DHL notice.*
 
-> **ScamLens is a decision aid, not a guarantee.** A low score means that few known scam indicators were found. It never means that a message is safe. See [Known limitations](#known-limitations).
+> **Tellbait is a decision aid, not a guarantee.** A low score means that few known scam indicators were found. It never means that a message is safe. See [Known limitations](#known-limitations).
 
 ## Contents
 
@@ -46,18 +46,18 @@ It runs on your own computer or Android phone, needs no account, and covers Thai
 
 ### Option A: Windows program
 
-1. Download `ScamLens.exe` from the [Releases page](../../releases/latest).
+1. Download `Tellbait.exe` from the [Releases page](../../releases/latest).
 2. Double-click it. No Python is needed, and your browser opens by itself after about 15 seconds.
 
 The program keeps its database and temporary screenshots in its own folder. It is not code-signed, so Windows SmartScreen may show a warning. The release notes give its SHA-256 checksum, so you can check your download.
 
 ### Option B: Android app
 
-1. On your phone, download `ScamLens-phone.apk` from the [Releases page](../../releases/latest) and open it. It needs Android 7 or newer. Only an older 32-bit phone needs the larger `ScamLens.apk`.
-2. Android asks you to allow installing from your browser or file app, because ScamLens does not come from the Play Store. Allow it, then tap **Install**.
-3. In any app, tap **Share** on a screenshot or message and choose **ScamLens**. You can also open ScamLens and choose a picture or paste text.
+1. On your phone, download `Tellbait-phone.apk` from the [Releases page](../../releases/latest) and open it. It needs Android 7 or newer. Only an older 32-bit phone needs the larger `Tellbait.apk`.
+2. Android asks you to allow installing from your browser or file app, because Tellbait does not come from the Play Store. Allow it, then tap **Install**.
+3. In any app, tap **Share** on a screenshot or message and choose **Tellbait**. You can also open Tellbait and choose a picture or paste text.
 
-![The ScamLens app on an Android phone: the start page, the result for a made-up PayPal message with numbered frames, and a result in dark mode](docs/images/android-app.png)
+![The Tellbait app on an Android phone: the start page, the result for a made-up PayPal message with numbered frames, and a result in dark mode](docs/images/android-app.png)
 
 The app needs no internet and asks for no permissions. Only install it from this page, and compare the SHA-256 checksum in the release notes if you got the file elsewhere.
 
@@ -66,8 +66,8 @@ The app needs no internet and asks for no permissions. Only install it from this
 You need Python 3.12 or 3.13 and a modern browser. Windows 10/11 (64-bit) is the main platform. The source version also runs on Linux, without the Windows OCR fallback. On Linux, first install the QR code library with `sudo apt install libzbar0`; without it, some QR codes are missed.
 
 ```
-git clone https://github.com/AeintKyiPyarSoe/ScamLens.git
-cd ScamLens
+git clone https://github.com/AeintKyiPyarSoe/Tellbait.git
+cd Tellbait
 pip install -r requirements.txt
 python run.py
 ```
@@ -86,10 +86,10 @@ All settings are optional environment variables.
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
-| `SCAMLENS_UNSHORTEN` | `1` | Expand short links by asking the shortener service (never the destination). Set `0` for fully offline operation. |
-| `SCAMLENS_SCAN_TTL_HOURS` | `24` | Hours before scan records (masked text and findings) are deleted. `0` keeps them. |
-| `SCAMLENS_STORAGE_DIR` | `./storage` | Folder for temporary screenshot files. |
-| `SCAMLENS_ALLOWED_HOSTS` | *(empty)* | Extra host names the server will answer to. Leave empty for local use. |
+| `TELLBAIT_UNSHORTEN` | `1` | Expand short links by asking the shortener service (never the destination). Set `0` for fully offline operation. |
+| `TELLBAIT_SCAN_TTL_HOURS` | `24` | Hours before scan records (masked text and findings) are deleted. `0` keeps them. |
+| `TELLBAIT_STORAGE_DIR` | `./storage` | Folder for temporary screenshot files. |
+| `TELLBAIT_ALLOWED_HOSTS` | *(empty)* | Extra host names the server will answer to. Leave empty for local use. |
 | `DATABASE_URL` | `sqlite:///sdcv.db` | SQLAlchemy database URL. |
 
 ## What it checks
@@ -160,7 +160,7 @@ Everything runs on your own computer. The detection logic is rule-based and dete
 
 ## Security and privacy
 
-ScamLens handles private messages, so it is built to keep them on your machine.
+Tellbait handles private messages, so it is built to keep them on your machine.
 
 | Risk | Protection |
 | :--- | :--- |
@@ -177,7 +177,7 @@ The Android app goes further: it has no internet permission, keeps the database 
 - On a PC, the database (`sdcv.db`) and the temporary screenshots are **not encrypted**. Any program running under your Windows account can read them until they are purged.
 - There is **no login**. Keep the server on `127.0.0.1`. Do not expose it to a network without an authenticating HTTPS reverse proxy.
 - With short-link expansion on, the shortener service (for example bit.ly) sees your IP address and that the link was looked up.
-- An older `ScamLens.exe` does not contain the newest protections. Use the latest release, or rebuild it with `pyinstaller ScamLens.spec` after updating.
+- An older `ScamLens.exe` (the name before 1.6.0) does not contain the newest protections. Use the latest release, or rebuild it with `pyinstaller Tellbait.spec` after updating.
 
 - The Android app contains Python 3.10 and OpenCV 4.5.1, the newest versions with an Android build of all parts. They no longer receive fixes, which is one reason the app has no internet access.
 
@@ -229,7 +229,7 @@ One Windows PC, 21 scans of the six demo screenshots and a text-heavy 1920x1080 
 ## Project structure
 
 ```
-ScamLens/
+Tellbait/
 ├── docs/                                # Specifications & design documents
 ├── backend/
 │   ├── main.py                          # FastAPI app, security middleware, purge scheduler
@@ -262,7 +262,7 @@ ScamLens/
 ├── samples/                             # Demo screenshot generator & images
 ├── tests/                               # 374 automated tests
 ├── run.py                               # One-command launcher
-├── ScamLens.spec                        # PyInstaller build definition
+├── Tellbait.spec                        # PyInstaller build definition
 ├── CHANGELOG.md                         # What changed in each version
 ├── CONTRIBUTING.md                      # How to report problems and send changes
 ├── SECURITY.md                          # How to report a vulnerability
@@ -273,7 +273,7 @@ ScamLens/
 
 ## API
 
-Interactive API pages are at `/docs` and `/redoc` while ScamLens is running. These two pages load their viewer from a CDN and need internet access.
+Interactive API pages are at `/docs` and `/redoc` while Tellbait is running. These two pages load their viewer from a CDN and need internet access.
 
 | Method & path | Purpose |
 | :--- | :--- |
@@ -304,6 +304,6 @@ Missed scams, false alarms, bug reports and code are welcome. Start with [CONTRI
 
 ## License
 
-ScamLens is released under the [MIT License](LICENSE), © 2026 Aeint Kyi Pyar Soe. The bundled Thai OCR model and the libraries it uses have their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Tellbait is released under the [MIT License](LICENSE), © 2026 Aeint Kyi Pyar Soe. The bundled Thai OCR model and the libraries it uses have their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Brand names belong to their owners and appear only so that impersonation can be recognised. ScamLens is not affiliated with any of them.
+Brand names belong to their owners and appear only so that impersonation can be recognised. Tellbait is not affiliated with any of them.

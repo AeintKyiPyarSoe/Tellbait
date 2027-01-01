@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ScamLens"
+rootProject.name = "Tellbait"
 include(":app")

@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import android.app.Application
 import android.net.Uri
@@ -21,7 +21,7 @@ sealed interface Screen {
 }
 
 class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
-    private val engine = (app as ScamLensApp).engine
+    private val engine = (app as TellbaitApp).engine
     private var scan: Job? = null
 
     var screen: Screen by mutableStateOf(Screen.Home)
@@ -66,7 +66,7 @@ class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (problem: Exception) {
-                Log.e("ScamLens", "The picture could not be read", problem)
+                Log.e("Tellbait", "The picture could not be read", problem)
                 ScanOutcome.Failed("This picture could not be opened. Please try another one.")
             }
             when (outcome) {

@@ -3,7 +3,7 @@
 *.db-*
 storage/
 
-# Build output (ScamLens.exe is published as a release file)
+# Build output (Tellbait.exe is published as a release file)
 build/
 dist/
 

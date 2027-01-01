@@ -41,7 +41,7 @@ from backend.services.xai_generator import generate_visual_overlay
 from backend.services.remediation_engine import generate_remediation_plan
 from backend.config import settings
 
-logger = logging.getLogger("scamlens.scan")
+logger = logging.getLogger("tellbait.scan")
 
 router = APIRouter(prefix="/scan", tags=["Scan & Analysis"])
 

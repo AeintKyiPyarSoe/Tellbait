@@ -1,6 +1,6 @@
 """
 Prints the release notes: the version's section of CHANGELOG.md, how to start, and the checksum.
-Usage: python release_notes.py v1.3.1 dist/ScamLens.exe
+Usage: python release_notes.py v1.3.1 dist/Tellbait.exe
 """
 
 import hashlib
@@ -26,7 +26,7 @@ def main():
     print(section.group(1).strip())
     print("\n### Download")
     print(
-        "Double-click `ScamLens.exe` (Windows 10/11, 64-bit, no Python needed). Starting takes about 15 seconds. "
+        "Double-click `Tellbait.exe` (Windows 10/11, 64-bit, no Python needed). Starting takes about 15 seconds. "
         "The file is not code-signed, so Windows SmartScreen may show a warning."
     )
     print(f"\nSHA-256: `{hashlib.sha256(program.read_bytes()).hexdigest()}`")

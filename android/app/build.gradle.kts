@@ -11,11 +11,11 @@ val (major, minor, patch) = Regex("""PROJECT_VERSION: str = "(\d+)\.(\d+)\.(\d+)
     .find(projectRoot.resolve("backend/config.py").readText())!!.destructured
 
 android {
-    namespace = "io.github.aeintkyipyarsoe.scamlens"
+    namespace = "io.github.aeintkyipyarsoe.tellbait"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.aeintkyipyarsoe.scamlens"
+        applicationId = "io.github.aeintkyipyarsoe.tellbait"
         minSdk = 24
         targetSdk = 36
         versionName = "$major.$minor.$patch"

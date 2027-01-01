@@ -1,4 +1,4 @@
-# Runs the tests on Windows and Linux, builds ScamLens.exe on Windows and checks the finished program.
+# Runs the tests on Windows and Linux, builds Tellbait.exe on Windows and checks the finished program.
 #
 # To publish a release: update PROJECT_VERSION in backend/config.py and CHANGELOG.md, then push a tag
 # with the same version, for example v1.3.1, or create the release with a new tag on the GitHub website.
@@ -11,7 +11,7 @@ on:
     tags: ['v*']
     paths:
       - '.github/**'
-      - 'ScamLens.spec'
+      - 'Tellbait.spec'
       - 'requirements.txt'
       - 'run.py'
       - 'backend/**'
@@ -62,13 +62,13 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt "pyinstaller>=6,<7"
-      - run: pyinstaller --noconfirm ScamLens.spec
+      - run: pyinstaller --noconfirm Tellbait.spec
       - name: Check the finished program
-        run: python .github/scripts/smoke_test.py dist/ScamLens.exe
+        run: python .github/scripts/smoke_test.py dist/Tellbait.exe
       - uses: actions/upload-artifact@v6
         with:
-          name: ScamLens-exe
-          path: dist/ScamLens.exe
+          name: Tellbait-exe
+          path: dist/Tellbait.exe
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
@@ -84,18 +84,18 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
         with:
-          name: ScamLens-exe
+          name: Tellbait-exe
           path: dist
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          python3 .github/scripts/release_notes.py "$TAG" dist/ScamLens.exe > notes.md
+          python3 .github/scripts/release_notes.py "$TAG" dist/Tellbait.exe > notes.md
           # A release made on the GitHub website creates the tag itself, so it already exists here.
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" dist/ScamLens.exe
-            gh release edit "$TAG" --title "ScamLens ${TAG#v}" --notes-file notes.md
+            gh release upload "$TAG" dist/Tellbait.exe
+            gh release edit "$TAG" --title "Tellbait ${TAG#v}" --notes-file notes.md
           else
-            gh release create "$TAG" dist/ScamLens.exe --verify-tag --title "ScamLens ${TAG#v}" --notes-file notes.md
+            gh release create "$TAG" dist/Tellbait.exe --verify-tag --title "Tellbait ${TAG#v}" --notes-file notes.md
           fi

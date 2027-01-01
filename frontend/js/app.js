@@ -398,7 +398,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const origDesc = descEl ? descEl.textContent : "Please hold on while our multimodal AI checks the image.";
 
     if (titleEl) titleEl.textContent = "Analyzing Copied Text...";
-    if (descEl) descEl.textContent = "Please hold on while ScamLens verifies text patterns, links, and brand deception.";
+    if (descEl) descEl.textContent = "Please hold on while Tellbait verifies text patterns, links, and brand deception.";
 
     const stopAnim = animatePipeline();
 
@@ -468,7 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const msgEl = document.getElementById("unsupportedLangMessage");
         if (msgEl) {
           msgEl.textContent = assessment.language_warning || 
-            "The text in this screenshot contains a language not fully supported by ScamLens. Analysis accuracy may be limited. Supported languages: Thai, English, Spanish, French, German, Chinese, and Japanese.";
+            "The text in this screenshot contains a language not fully supported by Tellbait. Analysis accuracy may be limited. Supported languages: Thai, English, Spanish, French, German, Chinese, and Japanese.";
         }
       } else {
         unsupportedAlert.style.display = "none";

@@ -1,4 +1,4 @@
-# Contributing to ScamLens
+# Contributing to Tellbait
 
 Bug reports, missed scams, false alarms and code are all welcome.
 
@@ -7,17 +7,17 @@ Bug reports, missed scams, false alarms and code are all welcome.
 Open an issue with:
 
 - the message text, with names, phone numbers, account numbers and codes removed
-- the score and tier ScamLens gave, and what you expected
+- the score and tier Tellbait gave, and what you expected
 - the language of the message
-- the ScamLens version
+- the Tellbait version
 
 Break scam links so nobody opens them by accident, for example `hxxps://example[.]xyz`.
 
 ## Setting up
 
 ```
-git clone https://github.com/AeintKyiPyarSoe/ScamLens.git
-cd ScamLens
+git clone https://github.com/AeintKyiPyarSoe/Tellbait.git
+cd Tellbait
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 source .venv/bin/activate       # Linux

@@ -41,7 +41,7 @@ def test_the_pyclipper_stand_in_grows_boxes_like_the_original(size, angle):
 
 
 def _bridge():
-    spec = importlib.util.spec_from_file_location("scamlens_android", APP / "src/main/python/scamlens_android.py")
+    spec = importlib.util.spec_from_file_location("tellbait_android", APP / "src/main/python/tellbait_android.py")
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)
     return bridge
@@ -80,9 +80,9 @@ def test_signing_again_replaces_the_android_part_of_the_release_notes():
     spec = importlib.util.spec_from_file_location("sign_release", ROOT / "android/tools/sign_release.py")
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
-    notes = "### Download\nScamLens.exe"
+    notes = "### Download\nTellbait.exe"
     for turn in ("old", "new"):
         notes = tool.with_android_notes(notes, {name: f"{turn}-{name}" for name in tool.APPS})
-    assert notes.startswith("### Download\nScamLens.exe\n\n### Android app")
+    assert notes.startswith("### Download\nTellbait.exe\n\n### Android app")
     assert notes.count("### Android app") == 1 and "old-" not in notes
-    assert all(f"new-{name}" in notes for name in ("ScamLens-phone.apk", "ScamLens.apk"))
+    assert all(f"new-{name}" in notes for name in ("Tellbait-phone.apk", "Tellbait.apk"))

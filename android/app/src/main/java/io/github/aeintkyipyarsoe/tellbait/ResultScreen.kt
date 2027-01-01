@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -92,7 +92,7 @@ fun ResultScreen(result: ScanResult, onBack: () -> Unit) {
         }
         if (result.picture != null && result.readText.isNotBlank()) ReadText(result.readText)
 
-        Note("ScamLens can miss scams and can be wrong. If money or a password is involved, ask the company or person directly.")
+        Note("Tellbait can miss scams and can be wrong. If money or a password is involved, ask the company or person directly.")
         Button(
             onBack,
             Modifier.fillMaxWidth().heightIn(min = 56.dp),

@@ -32,7 +32,7 @@ try:
 except Exception:
     HAS_PYZBAR = False
 
-logger = logging.getLogger("scamlens.qr")
+logger = logging.getLogger("tellbait.qr")
 
 # Payloads that make the phone do something instead of opening a web page (FR-QR-04)
 _ACTION_SCHEMES = re.compile(r"^(?:intent|sms|smsto|mms|mmsto|tel|data|javascript|market|itms-services):", re.IGNORECASE)

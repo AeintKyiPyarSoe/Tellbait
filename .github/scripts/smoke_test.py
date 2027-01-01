@@ -1,6 +1,6 @@
 """
-Starts a finished ScamLens program in an empty folder and scans the six demo screenshots with it.
-Usage: python smoke_test.py dist/ScamLens.exe
+Starts a finished Tellbait program in an empty folder and scans the six demo screenshots with it.
+Usage: python smoke_test.py dist/Tellbait.exe
 """
 
 import json
@@ -50,13 +50,13 @@ def check(process: subprocess.Popen) -> list:
     started = time.time()
     health = wait_for_health(process)
     print(f"Started in {time.time() - started:.1f} s: {health}")
-    if not health["service"].startswith("ScamLens"):
+    if not health["service"].startswith("Tellbait"):
         raise SystemExit("Another program answered on port 8000.")
 
     expected = re.search(r'PROJECT_VERSION: str = "(.+?)"', (ROOT / "backend/config.py").read_text("utf-8")).group(1)
     if health["version"] != expected:
         problems.append(f"version is {health['version']}, expected {expected}")
-    if b"ScamLens" not in request("/"):
+    if b"Tellbait" not in request("/"):
         problems.append("the start page does not load")
 
     samples = json.loads(request("/api/v1/samples"))

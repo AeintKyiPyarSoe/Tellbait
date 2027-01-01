@@ -16,7 +16,7 @@ from typing import Dict, Any, List, Optional
 from PIL import Image, ImageEnhance
 import numpy as np
 
-logger = logging.getLogger("scamlens.ocr")
+logger = logging.getLogger("tellbait.ocr")
 
 # RapidOCR ONNX-based multilingual engine (imported first to initialize ONNX Runtime DLLs cleanly)
 try:

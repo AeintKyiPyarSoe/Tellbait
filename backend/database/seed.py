@@ -391,22 +391,22 @@ COMPREHENSIVE_BRANDS = [
 
 # Invented demonstration entries. They do not come from a live or third-party threat feed.
 KNOWN_MALICIOUS_DOMAINS = [
-    {"domain": "secure-bank-verification.xyz", "provider": "ScamLens demo list", "score": 95},
-    {"domain": "netflix-payment-update.xyz", "provider": "ScamLens demo list", "score": 98},
-    {"domain": "paypal-security-login.xyz", "provider": "ScamLens demo list", "score": 99},
-    {"domain": "secure-paypal-login.xyz", "provider": "ScamLens demo list", "score": 99},
-    {"domain": "microsoft-security-login.xyz", "provider": "ScamLens demo list", "score": 96},
-    {"domain": "dhl-tracking-parcel.xyz", "provider": "ScamLens demo list", "score": 90},
-    {"domain": "bank-login-secure.xyz", "provider": "ScamLens demo list", "score": 95},
-    {"domain": "appleid-verify-alert.com", "provider": "ScamLens demo list", "score": 97},
-    {"domain": "usps-redelivery-tracking.xyz", "provider": "ScamLens demo list", "score": 98},
-    {"domain": "chase-account-verify.info", "provider": "ScamLens demo list", "score": 99},
-    {"domain": "geeksquad-billing-cancel.com", "provider": "ScamLens demo list", "score": 95},
-    {"domain": "norton-subscription-refund.xyz", "provider": "ScamLens demo list", "score": 96},
-    {"domain": "kbank-verify-security.cc", "provider": "ScamLens demo list", "score": 99},
-    {"domain": "scb-easy-update.top", "provider": "ScamLens demo list", "score": 99},
-    {"domain": "thailandpost-track-fee.top", "provider": "ScamLens demo list", "score": 99},
-    {"domain": "flashexpress-claim.xyz", "provider": "ScamLens demo list", "score": 98}
+    {"domain": "secure-bank-verification.xyz", "provider": "Tellbait demo list", "score": 95},
+    {"domain": "netflix-payment-update.xyz", "provider": "Tellbait demo list", "score": 98},
+    {"domain": "paypal-security-login.xyz", "provider": "Tellbait demo list", "score": 99},
+    {"domain": "secure-paypal-login.xyz", "provider": "Tellbait demo list", "score": 99},
+    {"domain": "microsoft-security-login.xyz", "provider": "Tellbait demo list", "score": 96},
+    {"domain": "dhl-tracking-parcel.xyz", "provider": "Tellbait demo list", "score": 90},
+    {"domain": "bank-login-secure.xyz", "provider": "Tellbait demo list", "score": 95},
+    {"domain": "appleid-verify-alert.com", "provider": "Tellbait demo list", "score": 97},
+    {"domain": "usps-redelivery-tracking.xyz", "provider": "Tellbait demo list", "score": 98},
+    {"domain": "chase-account-verify.info", "provider": "Tellbait demo list", "score": 99},
+    {"domain": "geeksquad-billing-cancel.com", "provider": "Tellbait demo list", "score": 95},
+    {"domain": "norton-subscription-refund.xyz", "provider": "Tellbait demo list", "score": 96},
+    {"domain": "kbank-verify-security.cc", "provider": "Tellbait demo list", "score": 99},
+    {"domain": "scb-easy-update.top", "provider": "Tellbait demo list", "score": 99},
+    {"domain": "thailandpost-track-fee.top", "provider": "Tellbait demo list", "score": 99},
+    {"domain": "flashexpress-claim.xyz", "provider": "Tellbait demo list", "score": 98}
 ]
 
 def seed_brand_catalog(db: Session):

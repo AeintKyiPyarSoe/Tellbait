@@ -1,5 +1,5 @@
 """
-Test Suite for Advanced Capability Upgrades & Limitation Mitigation in ScamLens.
+Test Suite for Advanced Capability Upgrades & Limitation Mitigation in Tellbait.
 Verifies:
 1. Safe URL unshortening with SSRF protection
 2. Shannon entropy calculation for DGA / randomized phishing domains

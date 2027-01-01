@@ -1,11 +1,11 @@
 """
 Signs the two Android files that GitHub built for a release and adds them to that release.
 
-  python android/tools/sign_release.py v1.5.0            signs and uploads
-  python android/tools/sign_release.py v1.5.0 --no-upload
+  python android/tools/sign_release.py v1.6.0            signs and uploads
+  python android/tools/sign_release.py v1.6.0 --no-upload
 
 Needs Java, the GitHub CLI (gh) and the signing key. The key is looked for in the folder
-ScamLens-signing-key in your user folder, or in SCAMLENS_KEY_DIR. Never share or commit that folder.
+ScamLens-signing-key in your user folder, or in TELLBAIT_KEY_DIR. Never share or commit that folder.
 """
 
 import hashlib
@@ -17,11 +17,11 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-KEY_DIR = Path(os.environ.get("SCAMLENS_KEY_DIR", Path.home() / "ScamLens-signing-key"))
+KEY_DIR = Path(os.environ.get("TELLBAIT_KEY_DIR", Path.home() / "ScamLens-signing-key"))
 KEY = KEY_DIR / "scamlens.p12"
 PASSWORD = KEY_DIR / "password.txt"
 NOTES_MARK = "### Android app"
-APPS = ("ScamLens-phone.apk", "ScamLens.apk")
+APPS = ("Tellbait-phone.apk", "Tellbait.apk")
 
 
 def run(*command):
@@ -36,10 +36,10 @@ def with_android_notes(notes, checksums):
     notes = re.sub(rf"\n*{NOTES_MARK}.*", "", notes, flags=re.S)
     return notes + (
         f"\n\n{NOTES_MARK}\n"
-        "- `ScamLens-phone.apk` (72 MB) is the right file for almost every phone: 64-bit, Android 7 or newer.\n"
-        "- `ScamLens.apk` (135 MB) also runs on older 32-bit phones and on emulators. Some phones refuse it with "
+        "- `Tellbait-phone.apk` (72 MB) is the right file for almost every phone: 64-bit, Android 7 or newer.\n"
+        "- `Tellbait.apk` (135 MB) also runs on older 32-bit phones and on emulators. Some phones refuse it with "
         '"There was a problem parsing the package"; use the first file there.\n\n'
-        "Android asks you to allow installing from your browser or file app, because ScamLens does not come from "
+        "Android asks you to allow installing from your browser or file app, because Tellbait does not come from "
         "the Play Store.\n\nSHA-256:\n" + "".join(f"- `{name}`: `{checksums[name]}`\n" for name in APPS)
     )
 
@@ -58,12 +58,12 @@ def main():
     dist.mkdir(exist_ok=True)
     checksums = {}
     with tempfile.TemporaryDirectory() as folder:
-        run("gh", "run", "download", builds, "-n", "ScamLens-android", "-D", folder)
+        run("gh", "run", "download", builds, "-n", "Tellbait-android", "-D", folder)
         signer = ["java", "-jar", Path(folder) / "apksigner.jar"]
         for name in APPS:
             # The oldest signature type (v1) is not needed by Android 7, but some installers may look for it
             run(*signer, "sign", "--ks", KEY, "--ks-type", "PKCS12", "--ks-pass", f"file:{PASSWORD}",
-                "--v1-signing-enabled", "true", "--v4-signing-enabled", "false",
+                "--v1-signing-enabled", "true", "--v1-signer-name", "TELLBAIT", "--v4-signing-enabled", "false",
                 "--out", dist / name, Path(folder) / name.replace(".apk", "-unsigned.apk"))
             certificate = run(*signer, "verify", "--print-certs", dist / name)
             checksums[name] = hashlib.sha256((dist / name).read_bytes()).hexdigest()

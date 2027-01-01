@@ -390,7 +390,7 @@ def calculate_scam_risk(
     if not nlp_results.get("is_language_supported", True):
         warning_msg = nlp_results.get("language_warning") or (
             "The text contains an unsupported language. "
-            "ScamLens currently supports Thai, English, Spanish, French, German, Chinese, and Japanese. "
+            "Tellbait currently supports Thai, English, Spanish, French, German, Chinese, and Japanese. "
             "Analysis accuracy for this language may be limited."
         )
         add("IND_UNSUPPORTED_LANGUAGE", "Language Advisory", 0, "Unsupported Language Advisory", warning_msg, counts=False)

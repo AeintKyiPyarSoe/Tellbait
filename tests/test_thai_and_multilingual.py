@@ -112,7 +112,7 @@ def test_unsupported_language_detection():
     assert ru_info["is_language_supported"] is False
     assert any("Russian" in lang for lang in ru_info["unsupported_languages"])
     assert ru_info["language_warning"] is not None
-    assert "ScamLens currently supports" in ru_info["language_warning"]
+    assert "Tellbait currently supports" in ru_info["language_warning"]
 
     # Korean Hangul
     ko_text = "긴급: 귀하의 계정이 정지되었습니다. 비밀번호를 재설정하십시오."
@@ -139,4 +139,4 @@ def test_unsupported_language_risk_indicator():
     unsupp_indicators = [ind for ind in risk_res["indicators"] if ind["code"] == "IND_UNSUPPORTED_LANGUAGE"]
     assert len(unsupp_indicators) == 1
     assert "Unsupported Language Advisory" in unsupp_indicators[0]["title"]
-    assert "ScamLens currently supports" in unsupp_indicators[0]["explanation"]
+    assert "Tellbait currently supports" in unsupp_indicators[0]["explanation"]

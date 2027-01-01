@@ -17,7 +17,7 @@ This is a personal project maintained in spare time, so there is no guaranteed r
 
 ## Known by design
 
-- ScamLens has no login and is meant to run on `127.0.0.1` only.
+- Tellbait has no login and is meant to run on `127.0.0.1` only.
 - On a PC, the local database and temporary screenshots are not encrypted.
 - The Android app uses Python 3.10 and OpenCV 4.5.1, which no longer receive fixes. It has no internet permission.
 

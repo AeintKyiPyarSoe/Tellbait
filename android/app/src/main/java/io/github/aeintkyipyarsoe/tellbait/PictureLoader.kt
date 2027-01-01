@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import android.content.ContentResolver
 import android.graphics.Bitmap

@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -48,7 +48,7 @@ class ScanEngine(private val context: Context) {
 
     private fun module(): PyObject = module ?: run {
         if (!Python.isStarted()) Python.start(AndroidPlatform(context))
-        Python.getInstance().getModule("scamlens_android").also {
+        Python.getInstance().getModule("tellbait_android").also {
             it.callAttr("start", context.cacheDir.path)
             module = it
         }
@@ -57,6 +57,6 @@ class ScanEngine(private val context: Context) {
     private fun decode(png: ByteArray): Bitmap? = BitmapFactory.decodeByteArray(png, 0, png.size)
 
     private companion object {
-        const val TAG = "ScamLens"
+        const val TAG = "Tellbait"
     }
 }

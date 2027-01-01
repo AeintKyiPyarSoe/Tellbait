@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment

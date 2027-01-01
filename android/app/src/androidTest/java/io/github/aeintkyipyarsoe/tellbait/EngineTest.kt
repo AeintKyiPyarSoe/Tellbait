@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import android.content.pm.PackageManager
 import android.util.Log
@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 /** The phone must rate every message like the PC version (android/tools/expected_results.py). */
 @RunWith(AndroidJUnit4::class)
 class EngineTest {
-    private val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as ScamLensApp
+    private val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as TellbaitApp
     private val expected = InstrumentationRegistry.getInstrumentation().context.assets
         .open("expected_results.json").use { JSONObject(it.reader().readText()) }
 

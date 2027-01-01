@@ -233,8 +233,8 @@ def test_ocr_module_accepts_newer_rapidocr_releases(monkeypatch):
 
 @pytest.mark.parametrize("value, expected", [("abc", 24), ("-5", 24), ("", 24), ("0", 0), ("48", 48)])
 def test_invalid_retention_setting_does_not_stop_the_app(monkeypatch, value, expected):
-    monkeypatch.setenv("SCAMLENS_SCAN_TTL_HOURS", value)
-    assert config._env_int("SCAMLENS_SCAN_TTL_HOURS", 24) == expected
+    monkeypatch.setenv("TELLBAIT_SCAN_TTL_HOURS", value)
+    assert config._env_int("TELLBAIT_SCAN_TTL_HOURS", 24) == expected
 
 
 @pytest.mark.parametrize("headers", [
@@ -275,10 +275,10 @@ def health_server():
         server.server_close()
 
 
-def test_launcher_recognises_only_scamlens(health_server):
+def test_launcher_recognises_only_tellbait(health_server):
     other = health_server({"status": "healthy", "service": "Another app"})
     own = health_server({"status": "healthy", "service": config.settings.PROJECT_NAME})
-    assert launcher.is_scamlens_already_running(other) is False
+    assert launcher.is_tellbait_already_running(other) is False
     assert launcher.find_running_instance(own, 1) == own
 
 

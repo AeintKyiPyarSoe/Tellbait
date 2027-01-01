@@ -1,4 +1,4 @@
-# Project Charter: ScamLens (Multimodal Scam & Phishing Detection Platform)
+# Project Charter: Tellbait (Multimodal Scam & Phishing Detection Platform)
 
 **Document Version:** 1.1  
 **Project Lead:** Aeint Kyi Pyar Soe  
@@ -14,7 +14,7 @@
 
 Digital fraud, social engineering, and phishing attacks have escalated exponentially in sophistication. Modern threat actors leverage high-fidelity brand impersonation, visual mimicking, homoglyph domain disguises, and psychological urgency to manipulate internet users. While cybersecurity professionals can spot malicious indicators, non-technical users—including elderly individuals, students, digital payment consumers, and small business employees—routinely fall victim to deceptive messages, fake login portals, and QR-based phishing (quishing).
 
-**ScamLens** addresses this vulnerability by delivering an Explainable AI (XAI) verification platform. Rather than requiring users to parse complex domain architectures or header signatures, ScamLens allows users to upload screenshots or paste copied text directly from suspicious emails, SMS messages, websites, or chats. By unifying multimodal **Computer Vision (CV)**, **Optical Character Recognition (OCR)**, **Natural Language Processing (NLP)**, **Domain & Threat Intelligence Analysis**, and a transparent **Scam Risk Engine**, the platform provides real-time risk scores, visual bounding-box evidence, line-by-line threat attribution, and human-understandable guidance before the user interacts with malicious assets.
+**Tellbait** addresses this vulnerability by delivering an Explainable AI (XAI) verification platform. Rather than requiring users to parse complex domain architectures or header signatures, Tellbait allows users to upload screenshots or paste copied text directly from suspicious emails, SMS messages, websites, or chats. By unifying multimodal **Computer Vision (CV)**, **Optical Character Recognition (OCR)**, **Natural Language Processing (NLP)**, **Domain & Threat Intelligence Analysis**, and a transparent **Scam Risk Engine**, the platform provides real-time risk scores, visual bounding-box evidence, line-by-line threat attribution, and human-understandable guidance before the user interacts with malicious assets.
 
 ---
 
@@ -27,7 +27,7 @@ Conventional anti-phishing solutions primarily operate at the network boundary (
 3. **Lack of Actionable Explainability:** Existing antivirus or security tools generate opaque warnings ("Page Blocked - Threat Detected") without educating the user on *why* the message is fraudulent or *what steps* must be taken next.
 
 ### 2.2 Proposed Solution & Value Proposition
-ScamLens provides an accessible, non-intrusive second opinion:
+Tellbait provides an accessible, non-intrusive second opinion:
 - **Zero Configuration / Dual Ingestion:** Users can either drop a screenshot or paste copied text directly.
 - **Multimodal Triangulation:** The system fuses visual layout indicators (logo, password input fields), extracted textual semantics (threats, urgent demands), and structural network indicators (mismatched domains, deceptive TLDs, QR destinations).
 - **Explainability & Education:** Generates an annotated screenshot with highlight boxes or line-by-line sentence risk attributions accompanied by plain-language explanations, transforming security alerts into digital literacy moments.
@@ -50,7 +50,7 @@ ScamLens provides an accessible, non-intrusive second opinion:
 
 ```
                 ┌────────────────────────────────────────────────────────┐
-                │                     SCAMLENS SCOPE                     │
+                │                     TELLBAIT SCOPE                     │
                 └────────────────────────────────────────────────────────┘
                                             │
         ┌───────────────────────────────────┴───────────────────────────────────┐

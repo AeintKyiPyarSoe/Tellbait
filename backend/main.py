@@ -1,7 +1,7 @@
 """
 Main FastAPI Application Entry Point for Scam Detection System Using Computer Vision.
 
-ScamLens is a single-user application that runs on the user's own computer. The middleware below
+Tellbait is a single-user application that runs on the user's own computer. The middleware below
 makes sure that only the local browser UI can talk to the API:
   * Host header allow-list  -> blocks DNS-rebinding attacks from malicious websites
   * Origin / Sec-Fetch-Site -> blocks cross-site requests (CSRF) to state-changing endpoints
@@ -29,12 +29,12 @@ from backend.routers.feedback import router as feedback_router
 from backend.routers.samples import router as samples_router
 from backend.services.ocr_engine import warm_up as warm_up_ocr
 
-logger = logging.getLogger("scamlens")
+logger = logging.getLogger("tellbait")
 
-# Hostnames the server answers to. Extend with SCAMLENS_ALLOWED_HOSTS="host1,host2" if you
+# Hostnames the server answers to. Extend with TELLBAIT_ALLOWED_HOSTS="host1,host2" if you
 # deliberately expose the app on another name (put it behind HTTPS and authentication first).
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]", "::1", "testserver"] + [
-    h.strip() for h in os.getenv("SCAMLENS_ALLOWED_HOSTS", "").split(",") if h.strip()
+    h.strip() for h in os.getenv("TELLBAIT_ALLOWED_HOSTS", "").split(",") if h.strip()
 ]
 
 CONTENT_SECURITY_POLICY = (
@@ -88,7 +88,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.PROJECT_VERSION,
-    description="ScamLens: Instant AI Scam & Phishing Verification Platform powered by Computer Vision & Multilingual OCR.",
+    description="Tellbait: Instant AI Scam & Phishing Verification Platform powered by Computer Vision & Multilingual OCR.",
     lifespan=lifespan
 )
 
@@ -169,7 +169,7 @@ def serve_index():
     index_path = settings.FRONTEND_DIR / "index.html"
     if index_path.exists():
         return FileResponse(index_path, headers={"Cache-Control": "no-cache"})
-    return {"message": "ScamLens API is running. Access /docs for API documentation."}
+    return {"message": "Tellbait API is running. Access /docs for API documentation."}
 
 
 @app.get("/favicon.ico", include_in_schema=False)

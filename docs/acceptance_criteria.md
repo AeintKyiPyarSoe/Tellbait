@@ -1,5 +1,5 @@
 # Acceptance Criteria & Test Verification Matrix
-## ScamLens: Multimodal Scam & Phishing Detection Platform
+## Tellbait: Multimodal Scam & Phishing Detection Platform
 
 **Document Version:** 1.2  
 **Status:** Baseline; see Section 6 for what has been verified  
@@ -10,7 +10,7 @@
 
 ## 1. Overview & Verification Framework
 
-This document defines the formal **Acceptance Criteria (AC)** and Quality Gates required to validate **ScamLens**. Each criterion establishes explicit preconditions, operational triggers, expected behaviors, and measurable thresholds. A capability is deemed accepted only when all associated test scenarios pass successfully across continuous integration (CI) test suites, manual verification, and human usability testing.
+This document defines the formal **Acceptance Criteria (AC)** and Quality Gates required to validate **Tellbait**. Each criterion establishes explicit preconditions, operational triggers, expected behaviors, and measurable thresholds. A capability is deemed accepted only when all associated test scenarios pass successfully across continuous integration (CI) test suites, manual verification, and human usability testing.
 
 ---
 
@@ -20,7 +20,7 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 
 #### AC-IMG-01: Valid Format & Dimension Handling
 - **Scenario:** User uploads a supported standard screenshot format.
-- **Given** the user accesses the ScamLens application upload interface,
+- **Given** the user accesses the Tellbait application upload interface,
 - **When** the user uploads an image file in PNG, JPEG, or WEBP format within 15 MB and up to $3840 \times 2160$ px,
 - **Then** the system MUST successfully accept the upload,
 - **And** sanitize the image magic bytes,
@@ -55,7 +55,7 @@ This document defines the formal **Acceptance Criteria (AC)** and Quality Gates 
 ### 2.1b Copied Text Ingestion & Analysis (AC-TXT)
 
 #### AC-TXT-01: Direct Text Phishing Verification
-- **Scenario:** User pastes suspicious copied SMS, chat, or email text directly into ScamLens.
+- **Scenario:** User pastes suspicious copied SMS, chat, or email text directly into Tellbait.
 - **Given** the user toggles to the "📝 Paste Copied Text" tab or pastes plain text,
 - **When** the user provides text between 3 and 50,000 characters and clicks "🔍 Analyze Copied Text",
 - **Then** the system MUST invoke `POST /api/v1/scan/text`,
@@ -369,7 +369,7 @@ graph LR
 
 ## 6. Acceptance Status
 
-ScamLens is a personal project, so there was no formal sign-off by separate reviewers. This table records what has been checked and what has not.
+Tellbait is a personal project, so there was no formal sign-off by separate reviewers. This table records what has been checked and what has not.
 
 | Area | Criteria | Status (v1.3) |
 | :--- | :--- | :--- |

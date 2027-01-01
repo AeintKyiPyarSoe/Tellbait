@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import android.content.Intent
 import android.net.Uri
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         keepKeyboardClosed()
-        setContent { ScamLensTheme { ScamLensScreens(viewModel) } }
+        setContent { TellbaitTheme { TellbaitScreens(viewModel) } }
         // After a rotation the same intent is still there, but it has been handled already
         if (savedInstanceState == null) checkSharedContent(intent)
     }

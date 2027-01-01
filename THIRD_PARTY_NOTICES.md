@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-ScamLens itself is released under the [MIT License](LICENSE). It includes or depends on the work of others, listed here with their licences.
+Tellbait itself is released under the [MIT License](LICENSE). It includes or depends on the work of others, listed here with their licences.
 
 ## Included in this repository
 
@@ -23,11 +23,11 @@ ScamLens itself is released under the [MIT License](LICENSE). It includes or dep
 
 These packages bring further dependencies under their own licences. Some binary wheels contain LGPL libraries, for example GEOS inside Shapely, FFmpeg inside opencv-python, and ZBar inside the Windows build of pyzbar.
 
-## Inside `ScamLens.exe`
+## Inside `Tellbait.exe`
 
-The Windows program is made with PyInstaller from the packages above and contains copies of them, including the LGPL libraries. ScamLens is open source, so you can rebuild the program with your own versions of these libraries by running `pyinstaller ScamLens.spec`.
+The Windows program is made with PyInstaller from the packages above and contains copies of them, including the LGPL libraries. Tellbait is open source, so you can rebuild the program with your own versions of these libraries by running `pyinstaller Tellbait.spec`.
 
-## Inside `ScamLens.apk` and `ScamLens-phone.apk`
+## Inside `Tellbait.apk` and `Tellbait-phone.apk`
 
 The Android app contains Python packages from the list above, in the versions named in [`android/app/requirements.txt`](android/app/requirements.txt), and in addition:
 
@@ -42,8 +42,8 @@ The Android app contains Python packages from the list above, in the versions na
 | PyYAML | MIT |
 | ZBar, GEOS | LGPL-2.1 |
 
-ScamLens is open source, so you can rebuild the app with your own versions of the LGPL libraries. See [android/README.md](android/README.md).
+Tellbait is open source, so you can rebuild the app with your own versions of the LGPL libraries. See [android/README.md](android/README.md).
 
 ## Names and trademarks
 
-Brand names in the catalog, rules, tests and demo screenshots belong to their owners. They are used only to recognise impersonation. ScamLens is not affiliated with or endorsed by any of them.
+Brand names in the catalog, rules, tests and demo screenshots belong to their owners. They are used only to recognise impersonation. Tellbait is not affiliated with or endorsed by any of them.

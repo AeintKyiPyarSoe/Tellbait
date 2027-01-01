@@ -11,10 +11,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-_TMP = Path(tempfile.mkdtemp(prefix="scamlens_tests_"))
+_TMP = Path(tempfile.mkdtemp(prefix="tellbait_tests_"))
 os.environ["DATABASE_URL"] = "sqlite:///" + str(_TMP / "test.db").replace("\\", "/")
-os.environ["SCAMLENS_STORAGE_DIR"] = str(_TMP / "storage")
-os.environ["SCAMLENS_UNSHORTEN"] = "0"
+os.environ["TELLBAIT_STORAGE_DIR"] = str(_TMP / "storage")
+os.environ["TELLBAIT_UNSHORTEN"] = "0"
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:

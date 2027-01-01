@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 """
-PyInstaller Specification for ScamLens.
+PyInstaller Specification for Tellbait.
 Packages the full FastAPI backend, AI/CV perception subsystems, Multilingual ONNX OCR,
 and responsive web frontend into a standalone Windows executable.
 """
@@ -83,7 +83,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    # Packages that other libraries can use but ScamLens never does. They may be installed on the build
+    # Packages that other libraries can use but Tellbait never does. They may be installed on the build
     # PC, and the thousands of small files of jedi alone made every start slower.
     excludes=[
         'matplotlib', 'scipy', 'tkinter', 'pytest', 'pip', 'setuptools', 'IPython', 'ipykernel', 'jedi',
@@ -105,7 +105,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='ScamLens',
+    name='Tellbait',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

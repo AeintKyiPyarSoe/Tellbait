@@ -14,12 +14,16 @@ if getattr(sys, "frozen", False):
     # The directory where the actual .exe is located (for persistent user data: database, storage)
     exe_dir = Path(sys.executable).resolve().parent
     try:
-        test_dir = exe_dir / ".scamlens_write_test"
+        test_dir = exe_dir / ".tellbait_write_test"
         test_dir.mkdir(parents=True, exist_ok=True)
         test_dir.rmdir()
         APP_DIR = exe_dir
     except Exception:
-        fallback = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "ScamLens"
+        local_data = Path(os.environ.get("LOCALAPPDATA", Path.home()))
+        fallback = local_data / "Tellbait"
+        # Before version 1.6 the program was called ScamLens. Its folder stays in use, so old scans are still deleted
+        if (local_data / "ScamLens").is_dir():
+            fallback = local_data / "ScamLens"
         fallback.mkdir(parents=True, exist_ok=True)
         APP_DIR = fallback
 else:
@@ -30,8 +34,8 @@ BASE_DIR = APP_DIR
 RESOURCE_DIR = RESOURCE_DIR
 FRONTEND_DIR = RESOURCE_DIR / "frontend"
 BACKEND_DIR = RESOURCE_DIR / "backend"
-# SCAMLENS_STORAGE_DIR lets tests (or a locked-down install) keep screenshots somewhere else
-STORAGE_DIR = Path(os.environ["SCAMLENS_STORAGE_DIR"]).resolve() if os.environ.get("SCAMLENS_STORAGE_DIR") else APP_DIR / "storage"
+# TELLBAIT_STORAGE_DIR lets tests (or a locked-down install) keep screenshots somewhere else
+STORAGE_DIR = Path(os.environ["TELLBAIT_STORAGE_DIR"]).resolve() if os.environ.get("TELLBAIT_STORAGE_DIR") else APP_DIR / "storage"
 UPLOAD_DIR = STORAGE_DIR / "uploads"
 ANNOTATED_DIR = STORAGE_DIR / "annotated"
 SAMPLES_DIR = APP_DIR / "samples" / "images"
@@ -54,8 +58,8 @@ def _env_int(name: str, default: int) -> int:
 
 
 class Settings(BaseModel):
-    PROJECT_NAME: str = "ScamLens - Instant AI Scam & Phishing Verification"
-    PROJECT_VERSION: str = "1.5.0"
+    PROJECT_NAME: str = "Tellbait - Instant AI Scam & Phishing Verification"
+    PROJECT_VERSION: str = "1.6.0"
     API_V1_STR: str = "/api/v1"
     
     # Directories
@@ -77,11 +81,11 @@ class Settings(BaseModel):
     IMAGE_TTL_MINUTES: int = 30
     PURGE_INTERVAL_SECONDS: int = 300
     # Scan records (extracted text, findings) are deleted after this many hours. 0 = keep forever.
-    SCAN_RECORD_TTL_HOURS: int = _env_int("SCAMLENS_SCAN_TTL_HOURS", 24)
+    SCAN_RECORD_TTL_HOURS: int = _env_int("TELLBAIT_SCAN_TTL_HOURS", 24)
 
-    # Network behaviour. ScamLens is otherwise fully offline. When enabled, short links
+    # Network behaviour. Tellbait is otherwise fully offline. When enabled, short links
     # (bit.ly etc.) are expanded by asking the shortener service only; the destination is never visited.
-    ENABLE_URL_UNSHORTENING: bool = os.getenv("SCAMLENS_UNSHORTEN", "1").strip().lower() not in ("0", "false", "no", "off")
+    ENABLE_URL_UNSHORTENING: bool = os.getenv("TELLBAIT_UNSHORTEN", "1").strip().lower() not in ("0", "false", "no", "off")
     
     # Indicator Weights Schedule (FR-RSK-02)
     WEIGHT_THREAT_INTEL: int = 40

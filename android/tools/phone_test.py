@@ -1,8 +1,8 @@
 """
 Uses the finished app on a connected phone or emulator like a person would, and takes screenshots.
 
-  python android/tools/phone_test.py ScamLens.apk screenshots
-  python android/tools/phone_test.py ScamLens.apk screenshots --open-only
+  python android/tools/phone_test.py Tellbait.apk screenshots
+  python android/tools/phone_test.py Tellbait.apk screenshots --open-only
 
 Needs adb and Pillow.
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = "io.github.aeintkyipyarsoe.scamlens"
+PACKAGE = "io.github.aeintkyipyarsoe.tellbait"
 ACTIVITY = f"{PACKAGE}/.MainActivity"
 
 
@@ -95,7 +95,7 @@ def scroll_to(text):
 
 def log():
     """Why the app failed: how Android closed it (from Android 11 on) and the app's own messages."""
-    return shell(f"dumpsys activity exit-info {PACKAGE} 2>/dev/null | head -60 || true") + adb("logcat", "-d", "-t", "300", "ScamLens:V", "AndroidRuntime:E", "DEBUG:V", "lowmemorykiller:V", "ActivityManager:I", "python.stderr:V", "*:S").decode("utf-8", "replace")
+    return shell(f"dumpsys activity exit-info {PACKAGE} 2>/dev/null | head -60 || true") + adb("logcat", "-d", "-t", "300", "Tellbait:V", "AndroidRuntime:E", "DEBUG:V", "lowmemorykiller:V", "ActivityManager:I", "python.stderr:V", "*:S").decode("utf-8", "replace")
 
 
 def check_keyboard_is_closed():

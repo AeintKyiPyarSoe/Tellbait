@@ -8,7 +8,7 @@ for Android through OnnxModel.kt.
 import numpy as np
 from java import jarray, jbyte, jclass, jlong
 
-_OnnxModel = jclass("io.github.aeintkyipyarsoe.scamlens.OnnxModel")
+_OnnxModel = jclass("io.github.aeintkyipyarsoe.tellbait.OnnxModel")
 
 
 class GraphOptimizationLevel:

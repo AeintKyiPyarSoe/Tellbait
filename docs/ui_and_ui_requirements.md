@@ -1,5 +1,5 @@
 # UI Design & UI Requirements Specification
-## ScamLens: Multimodal Scam & Phishing Detection Platform
+## Tellbait: Multimodal Scam & Phishing Detection Platform
 
 **Document Version:** 1.2  
 **Design Standard:** WCAG 2.1 Level AA / Human-Centered Cognitive Accessibility  
@@ -10,11 +10,11 @@
 
 ## 1. UI/UX Design Philosophy & Principles
 
-The user interface of **ScamLens** is engineered specifically for non-technical users, elderly citizens, and individuals experiencing stress or anxiety during a potential cybersecurity encounter.
+The user interface of **Tellbait** is engineered specifically for non-technical users, elderly citizens, and individuals experiencing stress or anxiety during a potential cybersecurity encounter.
 
 ```mermaid
 graph LR
-    P1[1. Non-Alarmist Vigilance] --> UI[ScamLens User Experience]
+    P1[1. Non-Alarmist Vigilance] --> UI[Tellbait User Experience]
     P2[2. Progressive Disclosure] --> UI
     P3[3. Visual Evidence First] --> UI
     P4[4. Zero Cybersecurity Jargon] --> UI
@@ -102,7 +102,7 @@ flowchart TD
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│  🛡️ ScamLens | AI Phishing & Fraud Detector                     [ Help ] [ ⚙ ]│
+│  🛡️ Tellbait | AI Phishing & Fraud Detector                     [ Help ] [ ⚙ ]│
 ├──────────────────────────────────────────────────────────────────────────────┤
 │                                                                              │
 │       Is This Message or Website a Scam? Let's Check It.                     │

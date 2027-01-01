@@ -26,7 +26,7 @@ def summary(result):
 
 
 def main():
-    import scamlens_android as app
+    import tellbait_android as app
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         app.start(folder)

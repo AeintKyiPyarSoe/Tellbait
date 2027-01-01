@@ -1,5 +1,5 @@
 # Database Architecture & Data Design
-## ScamLens: Multimodal Scam & Phishing Detection Platform
+## Tellbait: Multimodal Scam & Phishing Detection Platform
 
 **Document Version:** 1.2  
 **Implemented RDBMS:** SQLite 3 (local file `sdcv.db`, via SQLAlchemy). The PostgreSQL DDL in Section 3 is a reference design for a possible multi-user deployment and is **not** what the application runs.  
@@ -12,7 +12,7 @@
 
 ## 1. Data Architecture Strategy
 
-The data architecture for **ScamLens** is engineered with two non-negotiable core pillars: **high-throughput real-time inference** and **strict Privacy-by-Design (GDPR / PDPA compliance)**.
+The data architecture for **Tellbait** is engineered with two non-negotiable core pillars: **high-throughput real-time inference** and **strict Privacy-by-Design (GDPR / PDPA compliance)**.
 
 ```mermaid
 graph TD

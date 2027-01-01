@@ -1,5 +1,5 @@
 """
-Connects the Android app to the ScamLens engine in ../backend.
+Connects the Android app to the Tellbait engine in ../backend.
 
 The app calls the same functions as the web version, without a web server. Two settings differ:
   * the database exists only in memory, so nothing about a scan is kept;
@@ -24,10 +24,10 @@ def start(cache_dir):
     """Loads the engine. Called once, before the first scan."""
     global _scan
     os.environ["DATABASE_URL"] = "sqlite://"
-    os.environ["SCAMLENS_UNSHORTEN"] = "0"
+    os.environ["TELLBAIT_UNSHORTEN"] = "0"
     storage = os.path.join(cache_dir, "scan")
     shutil.rmtree(storage, ignore_errors=True)  # a picture left behind if the app was closed during a scan
-    os.environ["SCAMLENS_STORAGE_DIR"] = storage
+    os.environ["TELLBAIT_STORAGE_DIR"] = storage
 
     from backend.database.connection import init_db
     from backend.routers import scan

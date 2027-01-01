@@ -441,7 +441,7 @@ def _detect_latin_language(text: str, scores: Dict[str, int]) -> Optional[str]:
 def analyze_languages(text: str) -> Dict[str, Any]:
     """
     Evaluates language scripts in the text, determines whether the language
-    is currently supported by ScamLens, and generates actionable user notices for unsupported languages.
+    is currently supported by Tellbait, and generates actionable user notices for unsupported languages.
     """
     detected_supported = []
     if re.search(r"[฀-๿]", text):
@@ -476,7 +476,7 @@ def analyze_languages(text: str) -> Dict[str, Any]:
             unsupp_str = ", ".join(detected_unsupported)
             warning = (
                 f"The text appears to be in an unsupported language ({unsupp_str}). "
-                f"ScamLens currently supports Thai, English, Spanish, French, German, Chinese, and Japanese. "
+                f"Tellbait currently supports Thai, English, Spanish, French, German, Chinese, and Japanese. "
                 f"Automated scam detection accuracy for this language may be limited."
             )
 

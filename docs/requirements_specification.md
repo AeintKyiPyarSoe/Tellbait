@@ -1,5 +1,5 @@
 # Software Requirements Specification (SRS)
-## ScamLens: Multimodal Scam & Phishing Detection Platform
+## Tellbait: Multimodal Scam & Phishing Detection Platform
 
 **Document Standard:** IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018  
 **Version:** 1.3  
@@ -11,10 +11,10 @@
 ## 1. Introduction
 
 ### 1.1 Purpose
-This Software Requirements Specification (SRS) provides a comprehensive, rigorous definition of the software requirements for **ScamLens**. It specifies all functional behaviors, performance parameters, external interfaces, architectural components, and non-functional constraints required to implement, verify, and validate the platform.
+This Software Requirements Specification (SRS) provides a comprehensive, rigorous definition of the software requirements for **Tellbait**. It specifies all functional behaviors, performance parameters, external interfaces, architectural components, and non-functional constraints required to implement, verify, and validate the platform.
 
 ### 1.2 Scope
-ScamLens is an Explainable AI (XAI) security platform engineered to detect phishing, credential theft, brand impersonation, and social engineering scams in user-submitted screenshots and raw copied messages (SMS, email, chats). The system integrates multimodal Computer Vision (CV), Optical Character Recognition (OCR), Natural Language Processing (NLP), QR code decoding, and URL heuristic analysis into a centralized Scam Risk Engine. The software outputs a calibrated risk score, visual bounding box highlights over suspicious regions, line-by-line text threat attribution, plain-language risk breakdowns, and concrete remedial advice.
+Tellbait is an Explainable AI (XAI) security platform engineered to detect phishing, credential theft, brand impersonation, and social engineering scams in user-submitted screenshots and raw copied messages (SMS, email, chats). The system integrates multimodal Computer Vision (CV), Optical Character Recognition (OCR), Natural Language Processing (NLP), QR code decoding, and URL heuristic analysis into a centralized Scam Risk Engine. The software outputs a calibrated risk score, visual bounding box highlights over suspicious regions, line-by-line text threat attribution, plain-language risk breakdowns, and concrete remedial advice.
 
 ### 1.3 Document Conventions
 - **Requirement Identifiers:** 
@@ -211,7 +211,7 @@ sequenceDiagram
 | **FR-URL-02** | The system SHALL parse URLs into scheme, subdomains, registrable domain and public suffix, honouring two-level suffixes such as `co.th`, `go.th` and `co.uk` (so `www.scb.co.th` resolves to `scb.co.th`). | P1 | Functional Test |
 | **FR-URL-03** | The system SHALL detect **Homoglyph and Punycode attacks** (`xn--` labels, Cyrillic/Greek lookalike letters, labels mixing ASCII with other scripts) and **lookalike / typosquatted brand domains** (brand name embedded in an unofficial domain, digit swaps such as `paypa1`, one-character typos such as `netfilx`). | P1 | Test Suite |
 | **FR-URL-04** | The system SHALL evaluate structural domain risk indicators including: IP-address hosts (including decimal/hex-encoded forms), brand names in subdomains (e.g., `paypal.com.account-verify.xyz`), the `user@host` disguise, suspicious TLDs (`.xyz`, `.top`, `.tk`, `.cfd`, ...), free-hosting platforms (including Google Sites), machine-generated labels and official-sounding keyword chains (`secure-login-verify`). | P1 | Rule Engine Test |
-| **FR-URL-05** | The system SHALL detect known URL shorteners (e.g., `bit.ly`, `tinyurl.com`, `t.co`) and MAY expand them by sending an HTTPS `HEAD` request **to the shortener service only** and reading its `Location` header. The destination site SHALL never be contacted; connections SHALL only be made to addresses verified as public (SSRF / DNS-rebinding guard). The feature can be disabled with `SCAMLENS_UNSHORTEN=0`. | P2 | Unit Test (mocked network) |
+| **FR-URL-05** | The system SHALL detect known URL shorteners (e.g., `bit.ly`, `tinyurl.com`, `t.co`) and MAY expand them by sending an HTTPS `HEAD` request **to the shortener service only** and reading its `Location` header. The destination site SHALL never be contacted; connections SHALL only be made to addresses verified as public (SSRF / DNS-rebinding guard). The feature can be disabled with `TELLBAIT_UNSHORTEN=0`. | P2 | Unit Test (mocked network) |
 | **FR-URL-06** | The system SHALL check extracted domains against a threat-intelligence list. *As built:* a **local, seeded** list of known-malicious demonstration domains stored in the `threat_intel_cache` table. Live connectors to Google Safe Browsing, PhishTank or URLhaus are **not implemented**. | P1 | Integration Test |
 | **FR-URL-07** | Any outbound request (currently only short-link expansion) MUST enforce a hard timeout of $1500$ ms; on timeout or error the system SHALL fall back to local heuristics without blocking the user. | P1 | Fault Injection |
 | **FR-URL-08** | Threat-list entries SHALL carry an expiry timestamp and be ignored once expired. *As built:* entries live in the SQLite `threat_intel_cache` table and are renewed for 60 days at every start; no Redis or in-memory cache is used. | P2 | Unit Test |
@@ -305,7 +305,7 @@ $$\text{Risk Score} = \min\left(100, \sum_{i=1}^{n} w_i \cdot I_i \right)$$
 | **FR-HST-02** | The system SHALL provide an interactive feedback widget allowing users to rate scan accuracy (Helpful / Thumbs Up, Inaccurate / Thumbs Down) with optional feedback comments. | P2 | UI Test |
 | **FR-HST-03** | The system SHALL log anonymized detection telemetry (risk score, triggered indicators, latency) to support continuous algorithmic refinement. | P2 | Log Audit |
 | **FR-HST-04** | All uploaded screenshot files MUST be deleted from storage within 30 minutes of scan completion (plus at most one 5-minute purge interval). The purge runs at start-up and every 5 minutes, and also sweeps stray files left in the storage folders. | P1 | Privacy Compliance |
-| **FR-HST-05** | Scan records (masked text, findings, feedback) SHALL be deleted after a configurable retention period (default 24 hours; `SCAMLENS_SCAN_TTL_HOURS`, `0` = keep). | P1 | Privacy Compliance |
+| **FR-HST-05** | Scan records (masked text, findings, feedback) SHALL be deleted after a configurable retention period (default 24 hours; `TELLBAIT_SCAN_TTL_HOURS`, `0` = keep). | P1 | Privacy Compliance |
 
 ---
 

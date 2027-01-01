@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +28,7 @@ private val Dark = darkColorScheme(
 )
 
 @Composable
-fun ScamLensTheme(content: @Composable () -> Unit) =
+fun TellbaitTheme(content: @Composable () -> Unit) =
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, content = content)
 
 /** [strong] carries white text, [text] is readable on [soft]. */

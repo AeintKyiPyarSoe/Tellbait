@@ -1,4 +1,4 @@
-package io.github.aeintkyipyarsoe.scamlens
+package io.github.aeintkyipyarsoe.tellbait
 
 import android.content.ClipboardManager
 import android.graphics.BitmapFactory
@@ -63,7 +63,7 @@ private val EXAMPLES = listOf(
 )
 
 @Composable
-fun ScamLensScreens(viewModel: ScanViewModel) {
+fun TellbaitScreens(viewModel: ScanViewModel) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
             when (val screen = viewModel.screen) {
@@ -112,7 +112,7 @@ private fun HomeScreen(viewModel: ScanViewModel) {
     Page {
         Column {
             Text(
-                "ScamLens",
+                "Tellbait",
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
@@ -161,7 +161,7 @@ private fun HomeScreen(viewModel: ScanViewModel) {
             Column(Modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(4.dp)) {
                 Text("Faster from any app", fontWeight = FontWeight.Bold)
                 Text(
-                    "Tap Share on a screenshot or message, then choose ScamLens.",
+                    "Tap Share on a screenshot or message, then choose Tellbait.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

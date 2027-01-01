@@ -73,4 +73,4 @@ def test_builtin_malicious_domains_are_renewed_at_every_start():
     with SessionLocal() as db:
         entries = db.query(ThreatIntelCacheModel).all()
         assert len(entries) == len(KNOWN_MALICIOUS_DOMAINS)
-        assert {e.threat_provider for e in entries} == {"ScamLens demo list"}
+        assert {e.threat_provider for e in entries} == {"Tellbait demo list"}
