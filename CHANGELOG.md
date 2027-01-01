@@ -7,7 +7,7 @@
 - The files are now `Tellbait.exe`, `Tellbait-phone.apk` and `Tellbait.apk`.
 - **On Android, Tellbait is a new app.** It does not replace ScamLens, so uninstall ScamLens yourself. Nothing is lost, because the app saves nothing.
 - The settings start with `TELLBAIT_` instead of `SCAMLENS_`, for example `TELLBAIT_UNSHORTEN`.
-- The project moved to `github.com/AeintKyiPyarSoe/Tellbait`. Links to the old address still work.
+- The project moved to `github.com/AeintKyiPyarSoe/Tellbait`. Links to the old address no longer work.
 
 ## 1.5.0 (January 2027)
 
