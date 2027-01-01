@@ -3,3 +3,7 @@
 backend/models/ocr/** -text
 *.png binary
 *.onnx binary
+# Scripts that run on Linux
+*.sh text eol=lf
+android/gradlew text eol=lf
+*.jar binary

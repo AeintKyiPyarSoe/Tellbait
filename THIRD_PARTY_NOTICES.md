@@ -26,6 +26,23 @@ These packages bring further dependencies under their own licences. Some binary 
 
 The Windows program is made with PyInstaller from the packages above and contains copies of them, including the LGPL libraries. ScamLens is open source, so you can rebuild the program with your own versions of these libraries by running `pyinstaller ScamLens.spec`.
 
+## Inside `ScamLens.apk`
+
+The Android app contains Python packages from the list above, in the versions named in [`android/app/requirements.txt`](android/app/requirements.txt), and in addition:
+
+| Item | Licence |
+| :--- | :--- |
+| [Chaquopy](https://github.com/chaquo/chaquopy) (runs Python on Android) | MIT |
+| Python 3.10 | PSF-2.0 |
+| OpenSSL and SQLite, as part of Python | Apache-2.0, public domain |
+| ONNX Runtime for Android | MIT |
+| Kotlin, kotlinx.coroutines, AndroidX and Jetpack Compose | Apache-2.0 |
+| NumPy, Shapely | BSD-3-Clause |
+| PyYAML | MIT |
+| ZBar, GEOS | LGPL-2.1 |
+
+ScamLens is open source, so you can rebuild the app with your own versions of the LGPL libraries. See [android/README.md](android/README.md).
+
 ## Names and trademarks
 
 Brand names in the catalog, rules, tests and demo screenshots belong to their owners. They are used only to recognise impersonation. ScamLens is not affiliated with or endorsed by any of them.

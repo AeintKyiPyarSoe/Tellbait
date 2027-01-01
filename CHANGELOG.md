@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 (January 2027)
+
+### New: ScamLens for Android
+- Share a screenshot or a message from any app to ScamLens, or choose a picture, or paste text. The app shows the score, the marked places in the picture, the reasons and what to do.
+- It runs the same engine as the PC version. 49 test messages and the 6 demo screenshots get the same score and findings on both.
+- It works without internet and asks for no permissions. It saves nothing on the phone.
+- It needs Android 7 or newer. See [android/README.md](android/README.md) for how it is built and how it differs.
+
+### Changed
+- GitHub also builds the Android app and tests it on emulators.
+- 8 new tests (256 in total), plus 5 that run on the phone.
+
 ## 1.3.4 (December 2026)
 
 ### Fixed

@@ -32,8 +32,9 @@ On Linux, also run `sudo apt install libzbar0` first. It is needed to read all Q
 1. Create a branch from `main`.
 2. Add a test for the behaviour you change. For a detection rule, add one scam message that must be caught and one similar legitimate message that must stay Low.
 3. Run the whole test suite. GitHub runs it again on Windows and Linux when you push.
-4. Add a line to [CHANGELOG.md](CHANGELOG.md) and update the README if something visible changed.
-5. Open a pull request that explains the problem and the change.
+4. If a detection rule changed, run `python android/tools/expected_results.py`, so the Android app is compared with the new results.
+5. Add a line to [CHANGELOG.md](CHANGELOG.md) and update the README if something visible changed.
+6. Open a pull request that explains the problem and the change.
 
 ## Rules the project keeps
 

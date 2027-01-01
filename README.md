@@ -3,6 +3,7 @@
 [![Windows build status](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/build-windows.yml/badge.svg?branch=main)](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/build-windows.yml)
 [![Latest release](https://img.shields.io/github/v/release/AeintKyiPyarSoe/ScamLens?label=release)](https://github.com/AeintKyiPyarSoe/ScamLens/releases/latest)
 [![Project status: active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![Android build status](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/AeintKyiPyarSoe/ScamLens/actions/workflows/android.yml)
 [![Last commit](https://img.shields.io/github/last-commit/AeintKyiPyarSoe/ScamLens)](https://github.com/AeintKyiPyarSoe/ScamLens/commits/main)
 [![License: MIT](https://img.shields.io/github/license/AeintKyiPyarSoe/ScamLens?color=blue)](LICENSE)
 
@@ -11,7 +12,7 @@
 [![Languages: Thai, English and 5 with basic coverage](docs/images/badges/languages.svg)](#known-limitations)
 
 [![Python 3.12 or 3.13](https://img.shields.io/badge/Python-3.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Platform: Windows and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-555)](#quickstart)
+[![Platform: Windows, Android and Linux](https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20Linux-555)](#quickstart)
 [![FastAPI](https://img.shields.io/badge/FastAPI-00796B?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-005CED?logo=onnx&logoColor=white)](https://onnxruntime.ai/)
@@ -19,7 +20,7 @@
 
 **Check a suspicious message before you trust it.** Give ScamLens a screenshot or pasted text, and it points out signs of phishing, fake login pages, brand impersonation and QR scams, with a plain-language reason for every finding.
 
-It runs on your own computer, needs no account, and covers Thai and English most thoroughly. Spanish, French, German, Chinese and Japanese have basic coverage.
+It runs on your own computer or Android phone, needs no account, and covers Thai and English most thoroughly. Spanish, French, German, Chinese and Japanese have basic coverage.
 
 ![ScamLens result for a made-up parcel scam: a score of 100 out of 100, numbered frames on the screenshot and a reason for each finding](docs/images/scan-result.png)
 
@@ -50,7 +51,17 @@ It runs on your own computer, needs no account, and covers Thai and English most
 
 The program keeps its database and temporary screenshots in its own folder. It is not code-signed, so Windows SmartScreen may show a warning. The release notes give its SHA-256 checksum, so you can check your download.
 
-### Option B: Run from source
+### Option B: Android app
+
+1. On your phone, download `ScamLens.apk` from the [Releases page](../../releases/latest) and open it. It needs Android 7 or newer.
+2. Android asks you to allow installing from your browser or file app, because ScamLens does not come from the Play Store. Allow it, then tap **Install**.
+3. In any app, tap **Share** on a screenshot or message and choose **ScamLens**. You can also open ScamLens and choose a picture or paste text.
+
+![The ScamLens app on an Android phone: the start page, the result for a made-up PayPal message with numbered frames, and a result in dark mode](docs/images/android-app.png)
+
+The app needs no internet and asks for no permissions. Only install it from this page, and compare the SHA-256 checksum in the release notes if you got the file elsewhere.
+
+### Option C: Run from source
 
 You need Python 3.12 or 3.13 and a modern browser. Windows 10/11 (64-bit) is the main platform. The source version also runs on Linux, without the Windows OCR fallback. On Linux, first install the QR code library with `sudo apt install libzbar0`; without it, some QR codes are missed.
 
@@ -144,6 +155,7 @@ Everything runs on your own computer. The detection logic is rule-based and dete
 - **OCR can misread** small, stylised or low-contrast text, which can hide or distort a link.
 - **Interface detection uses contour analysis** and can miss borderless or gradient-styled controls.
 - **No real-world accuracy figure exists**; the accuracy targets in the planning documents are unverified.
+- **The Android app was tested on emulators** with Android 7 and Android 15, not on a range of real phones. It never expands short links. Checking a picture takes longer than on a PC and uses up to 900 MB of memory, so a phone with very little memory may close the app.
 
 ## Security and privacy
 
@@ -157,12 +169,16 @@ ScamLens handles private messages, so it is built to keep them on your machine.
 | Malicious uploads | Magic-byte check, 15 MB limit enforced while reading, 40-megapixel limit checked before decoding, PNG/JPEG/WEBP decoders only, server-generated file names |
 | Sensitive data kept on disk | PII masked before storage; screenshots deleted after 30 minutes (checked every 5 minutes and at start-up); scan records deleted after 24 hours; `DELETE /api/v1/scan/{id}` removes a scan immediately |
 
+The Android app goes further: it has no internet permission, keeps the database only in memory, and deletes each picture as soon as it has been checked. From Android 9 on, shared pictures are opened by Android's own decoder before the engine sees them.
+
 **What it does not protect against**
 
-- The database (`sdcv.db`) and the temporary screenshots are **not encrypted**. Any program running under your Windows account can read them until they are purged.
+- On a PC, the database (`sdcv.db`) and the temporary screenshots are **not encrypted**. Any program running under your Windows account can read them until they are purged.
 - There is **no login**. Keep the server on `127.0.0.1`. Do not expose it to a network without an authenticating HTTPS reverse proxy.
 - With short-link expansion on, the shortener service (for example bit.ly) sees your IP address and that the link was looked up.
 - An older `ScamLens.exe` does not contain the newest protections. Use the latest release, or rebuild it with `pyinstaller ScamLens.spec` after updating.
+
+- The Android app contains Python 3.10 and OpenCV 4.5.1, the newest versions with an Android build of all parts. They no longer receive fixes, which is one reason the app has no internet access.
 
 **Ethical principle:** the tool never states that content is safe. Scores of 25 or less display "Few Scam Indicators Detected" with a reminder to verify independently.
 
@@ -174,7 +190,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 python -m pytest tests/ -v
 ```
 
-The suite has 248 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Linux after every code change. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
+The suite has 256 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Linux after every code change. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
 
 | File | Covers |
 | :--- | :--- |
@@ -189,6 +205,9 @@ The suite has 248 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Li
 | `tests/test_security.py` | Cross-site and host checks, upload hardening, SSRF guards, PII storage, purge |
 | `tests/test_api.py` | Health, samples, scan upload, feedback |
 | `tests/test_v13_regressions.py` | Problems fixed in v1.3 releases: masking, slow input, false alarms, QR codes, explanations, simultaneous scans, launcher, sideways photos, broken links, shared pages |
+| `tests/test_android.py` | Expected results for the phone are current, stand-in package, large photos, no permissions |
+
+The Android app has its own tests. They compare the phone's results with the PC's and use the finished app on emulators. See [android/README.md](android/README.md).
 
 ### Detection quality
 
@@ -233,9 +252,10 @@ ScamLens/
 │   │   └── remediation_engine.py        # Scam-specific bilingual advice
 │   ├── schemas/api_schemas.py           # Request / response schemas
 │   └── routers/                         # scan.py, feedback.py, samples.py
+├── android/                             # Android app, runs the same backend (see android/README.md)
 ├── frontend/                            # index.html, css/style.css, js/app.js, js/canvas_inspector.js
 ├── samples/                             # Demo screenshot generator & images
-├── tests/                               # 248 automated tests
+├── tests/                               # 256 automated tests
 ├── run.py                               # One-command launcher
 ├── ScamLens.spec                        # PyInstaller build definition
 ├── CHANGELOG.md                         # What changed in each version

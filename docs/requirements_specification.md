@@ -89,6 +89,7 @@ graph TD
 
 ### 2.3 Operating Environment
 - **Server Platform:** A local single-user process on the user's own computer. Windows 10/11 (64-bit) is the main platform; the test suite also runs on Linux (which needs the `libzbar0` library to read all QR codes); Python 3.12 / 3.13; ONNX Runtime on CPU. No GPU, PyTorch or cloud service is required.
+- **Android app (since version 1.4):** Android 7 or newer. The same engine runs inside the app on Python 3.10 with an in-memory database, without network access and without permissions.
 - **Client Web Browsers:** Google Chrome $\ge 110$, Mozilla Firefox $\ge 110$, Apple Safari $\ge 16$, Microsoft Edge $\ge 110$ (desktop and mobile viewports).
 - **Network Protocol:** The server listens on the loopback interface only (`http://127.0.0.1:8000`), so traffic never leaves the machine. If the application is ever exposed on a network it MUST be placed behind an HTTPS (TLS 1.2+) reverse proxy with authentication.
 

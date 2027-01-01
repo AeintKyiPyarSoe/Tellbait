@@ -87,7 +87,7 @@ ScamLens provides an accessible, non-intrusive second opinion:
 ### 4.2 Out-of-Scope (Future Phases)
 - Active network interception or client-side VPN filtering.
 - Automated credential revocation or communication with target banks.
-- Native mobile system daemon with automated background screenshot capture (reserved for Phase 2 mobile app).
+- Native mobile system daemon with automated background screenshot capture. (Version 1.4 added an Android app, in which the user shares each picture or message themselves.)
 
 ---
 

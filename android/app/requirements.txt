@@ -1,0 +1,22 @@
+# Python packages inside the Android app. The versions of the packages with native code are the newest
+# ones that Chaquopy offers for Python 3.10, the last Python version with OpenCV for Android.
+./shims/onnxruntime
+./shims/pyclipper
+
+numpy==1.26.2
+opencv-python==4.5.1.48
+pillow==11.0.0
+pyyaml==6.0.3
+pyzbar==0.1.8
+shapely==1.8.5
+rapidocr_onnxruntime==1.2.3
+
+# FastAPI 0.125 is the last version that works with Pydantic 1, which needs no native code
+fastapi==0.125.0
+starlette==0.50.0
+pydantic==1.10.24
+python-multipart==0.0.20
+sqlalchemy==2.0.44
+typing_extensions==4.15.0
+annotated-doc==0.0.4
+anyio==4.11.0

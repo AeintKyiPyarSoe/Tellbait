@@ -1,0 +1,109 @@
+# Builds the Android app and uses it on emulators with the oldest supported and a current Android version.
+#
+# The result is an unsigned APK. Releases are signed on the owner's computer (see android/README.md),
+# so the signing key is never stored on GitHub.
+name: Android build
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/android.yml'
+      - 'android/**'
+      - 'backend/**'
+      - 'samples/images/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10' # must match the Python version inside the app
+      - name: Build
+        working-directory: android
+        run: ./gradlew --no-daemon --stacktrace lintRelease assembleRelease assembleDebug assembleDebugAndroidTest
+      - name: Collect the files
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          mkdir out
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/ScamLens-unsigned.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/engine-debug.apk
+          cp android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk out/engine-test.apk
+          cp "$tools/lib/apksigner.jar" out/
+          # For the emulators only: the same app, signed with a throw-away key
+          keytool -genkeypair -keystore test.jks -storepass android -alias test -keyalg RSA -validity 2 -dname CN=test
+          "$tools/apksigner" sign --ks test.jks --ks-pass pass:android --out out/ScamLens-test.apk out/ScamLens-unsigned.apk
+          "$tools/aapt2" dump badging out/ScamLens-unsigned.apk | grep -E "^package|sdkVersion|targetSdk|native-code|uses-permission"
+          if "$tools/aapt2" dump permissions out/ScamLens-unsigned.apk | grep "android.permission"; then
+            echo "The app must not ask for permissions"; exit 1
+          fi
+          ls -la out
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ScamLens-android
+          path: out
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: reports
+          path: android/app/build/reports
+          if-no-files-found: ignore
+
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 24, target: default }
+          - { api: 35, target: google_apis }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: ScamLens-android
+          path: out
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install pillow
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on the emulator
+        timeout-minutes: 20
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_5
+          ram-size: 3072M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash android/tools/emulator.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshots-${{ matrix.api }}
+          path: screenshots
+          if-no-files-found: ignore

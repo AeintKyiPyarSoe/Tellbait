@@ -1,0 +1,641 @@
+{
+ "texts": [
+  {
+   "text": "Your PayPal account needs attention. Log in at https://www.paypa1.com/signin to restore access.",
+   "score": 65,
+   "tier": "HIGH",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_LINK_CALL_TO_ACTION"
+   ],
+   "domains": [
+    "paypa1.com"
+   ]
+  },
+  {
+   "text": "Microsoft account unusual sign-in activity. Review now: https://micros0ft-support.com/review",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_DECEPTIVE_DOMAIN_WORDS",
+    "IND_CREDENTIAL_FORM",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "micros0ft-support.com"
+   ]
+  },
+  {
+   "text": "Apple ID locked. Unlock here: https://apple.com.id-verify-session.net/unlock",
+   "score": 72,
+   "tier": "HIGH",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_BRAND_SUBDOMAIN_SPOOF",
+    "IND_DECEPTIVE_DOMAIN_WORDS",
+    "IND_LINK_CALL_TO_ACTION"
+   ],
+   "domains": [
+    "id-verify-session.net"
+   ]
+  },
+  {
+   "text": "USPS: your package is on hold due to incomplete address. Update here bit.ly/3xYzAb",
+   "score": 75,
+   "tier": "HIGH",
+   "findings": [
+    "IND_URL_SHORTENER_MASK",
+    "IND_DELIVERY_SMISHING",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "bit.ly"
+   ]
+  },
+  {
+   "text": "Bank security alert: confirm your credentials at http://185.243.11.9/secure/login",
+   "score": 70,
+   "tier": "HIGH",
+   "findings": [
+    "IND_IP_ADDRESS_URL",
+    "IND_CREDENTIAL_FORM",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "185.243.11.9"
+   ]
+  },
+  {
+   "text": "Sign in to your account: https://www.pаypal.com/signin",
+   "score": 67,
+   "tier": "HIGH",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_HOMOGLYPH_ATTACK"
+   ],
+   "domains": [
+    "pаypal.com"
+   ]
+  },
+  {
+   "text": "Hi mum, I dropped my phone in the toilet. This is my new number. Can you pay a bill for me today?",
+   "score": 60,
+   "tier": "HIGH",
+   "findings": [
+    "IND_FAMILY_IMPERSONATION"
+   ],
+   "domains": []
+  },
+  {
+   "text": "Hi Dad, it's me. My phone broke so I'm using a friend's. Can you send me 400 for rent today? Don't call, the mic is broken.",
+   "score": 60,
+   "tier": "HIGH",
+   "findings": [
+    "IND_FAMILY_IMPERSONATION"
+   ],
+   "domains": []
+  },
+  {
+   "text": "Geek Squad invoice #88213. Your annual subscription renewed, $399.99 charged to your account. If you did not authorize this, call +1 (808) 555-0142 to cancel.",
+   "score": 55,
+   "tier": "HIGH",
+   "findings": [
+    "IND_INVOICE_PHONE_TRAP"
+   ],
+   "domains": []
+  },
+  {
+   "text": "This is your bank. We detected fraud. Please tell us the OTP code we just sent you to secure your account.",
+   "score": 55,
+   "tier": "HIGH",
+   "findings": [
+    "IND_OTP_SHARING_REQUEST"
+   ],
+   "domains": []
+  },
+  {
+   "text": "Hi, are you available? I need you to purchase 5 Apple gift cards urgently for a client and send me the codes. I'm in a meeting, can't talk.",
+   "score": 75,
+   "tier": "HIGH",
+   "findings": [
+    "IND_GIFT_CARD_REQUEST",
+    "IND_URGENCY_PRESSURE"
+   ],
+   "domains": []
+  },
+  {
+   "text": "I have recorded you through your webcam. Send $1200 in bitcoin to this wallet within 48 hours or I will send the video to all your contacts.",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BLACKMAIL_EXTORTION",
+    "IND_PAYMENT_DEMAND",
+    "IND_URGENCY_PRESSURE"
+   ],
+   "domains": []
+  },
+  {
+   "text": "Join our VIP crypto signal group! Guaranteed returns 30% weekly. Deposit USDT now and double your money.",
+   "score": 55,
+   "tier": "HIGH",
+   "findings": [
+    "IND_TASK_JOB_SCAM"
+   ],
+   "domains": []
+  },
+  {
+   "text": "E-ZPass: You have an unpaid toll of $4.15. Pay now to avoid a late fee of $50: https://ezpass-tollservices.cfd/pay",
+   "score": 75,
+   "tier": "HIGH",
+   "findings": [
+    "IND_SUSPICIOUS_TLD",
+    "IND_PAYMENT_DEMAND",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "ezpass-tollservices.cfd"
+   ]
+  },
+  {
+   "text": "This is Microsoft Support. Your computer is infected. Call 1-888-555-0133 immediately and install AnyDesk so our technician can fix it.",
+   "score": 65,
+   "tier": "HIGH",
+   "findings": [
+    "IND_REMOTE_ACCESS_TOOL",
+    "IND_URGENCY_PRESSURE",
+    "IND_CALLBACK_NUMBER"
+   ],
+   "domains": []
+  },
+  {
+   "text": "Venmo: You received $500! To accept the payment, sign in at venmo.com@pay-accept.link/claim",
+   "score": 70,
+   "tier": "HIGH",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_URL_CREDENTIAL_TRICK",
+    "IND_SUSPICIOUS_TLD",
+    "IND_LINK_CALL_TO_ACTION"
+   ],
+   "domains": [
+    "pay-accept.link"
+   ]
+  },
+  {
+   "text": "Netflix payment failed. Update your billing at https://netflix-billing-update.web.app",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_BRAND_SUBDOMAIN_SPOOF",
+    "IND_FREE_HOSTING_ABUSE",
+    "IND_CREDENTIAL_FORM",
+    "IND_PAYMENT_DEMAND",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "web.app"
+   ]
+  },
+  {
+   "text": "KBank แจ้งเตือน: บัญชีของท่านถูกระงับ กรุณายืนยันตัวตนภายใน 24 ชั่วโมง คลิก https://kbank-verify.cc/login",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_CREDENTIAL_FORM",
+    "IND_URGENCY_PRESSURE",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "kbank-verify.cc"
+   ]
+  },
+  {
+   "text": "ไปรษณีย์ไทย: พัสดุของคุณตกค้าง ที่อยู่ไม่ถูกต้อง กรุณาชำระค่าธรรมเนียม 35 บาท ที่ https://thpost-track.top",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_SUSPICIOUS_TLD",
+    "IND_DECEPTIVE_DOMAIN_WORDS",
+    "IND_DELIVERY_SMISHING",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "thpost-track.top"
+   ]
+  },
+  {
+   "text": "สถานีตำรวจแจ้งว่าท่านมีหมายเรียก คดีฟอกเงิน กรุณาโอนเงินเพื่อตรวจสอบทันที ติดต่อเจ้าหน้าที่ 02-123-4567",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_GOV_AUTHORITY_EXTORTION",
+    "IND_PAYMENT_DEMAND",
+    "IND_URGENCY_PRESSURE",
+    "IND_CALLBACK_NUMBER",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": []
+  },
+  {
+   "text": "สินเชื่ออนุมัติทันที วงเงินกู้ 50,000 บาท ดอกเบี้ยต่ำ ไม่ต้องค้ำประกัน แอดไลน์ @fastloan88",
+   "score": 95,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_LOAN_REFUND_LURE",
+    "IND_URGENCY_PRESSURE",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": []
+  },
+  {
+   "text": "รับสมัครงานออนไลน์ ทำงานที่บ้าน รายได้วันละ 1,500 บาท กดไลก์ กดรับออเดอร์ แอดไลน์ @job999",
+   "score": 65,
+   "tier": "HIGH",
+   "findings": [
+    "IND_TASK_JOB_SCAM",
+    "IND_LINK_CALL_TO_ACTION"
+   ],
+   "domains": []
+  },
+  {
+   "text": "แม่จ๋า โทรศัพท์พัง นี่เบอร์ใหม่ลูก ช่วยโอนเงินให้หน่อย 5,000 บาท",
+   "score": 60,
+   "tier": "HIGH",
+   "findings": [
+    "IND_FAMILY_IMPERSONATION"
+   ],
+   "domains": []
+  },
+  {
+   "text": "การไฟฟ้าส่วนภูมิภาค: ท่านมียอดค้างชำระ 1,250 บาท จะถูกตัดไฟภายใน 24 ชั่วโมง ชำระทันทีผ่าน LINE @pea-service",
+   "score": 55,
+   "tier": "HIGH",
+   "findings": [
+    "IND_PAYMENT_DEMAND",
+    "IND_URGENCY_PRESSURE"
+   ],
+   "domains": []
+  },
+  {
+   "text": "URGENTE: Su cuenta bloqueada. Verificar cuenta de inmediato en https://banco-seguro-verificar.xyz",
+   "score": 85,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_SUSPICIOUS_TLD",
+    "IND_CREDENTIAL_FORM",
+    "IND_URGENCY_PRESSURE",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "banco-seguro-verificar.xyz"
+   ]
+  },
+  {
+   "text": "DHL: Ihr Paket konnte nicht zugestellt werden. Zollgebühr bezahlen: https://dhl-zoll-paket.top/pay",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_DELIVERY_SMISHING",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "dhl-zoll-paket.top"
+   ]
+  },
+  {
+   "text": "Votre colis est en attente. Frais de livraison impayés. Cliquez ici: http://laposte-colis-suivi.top",
+   "score": 70,
+   "tier": "HIGH",
+   "findings": [
+    "IND_SUSPICIOUS_TLD",
+    "IND_DELIVERY_SMISHING",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "laposte-colis-suivi.top"
+   ]
+  },
+  {
+   "text": "紧急通知：您的账户被冻结，请输入密码验证您的身份 http://bank-verify.icu",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_SUSPICIOUS_TLD",
+    "IND_DECEPTIVE_DOMAIN_WORDS",
+    "IND_CREDENTIAL_FORM",
+    "IND_URGENCY_PRESSURE",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "bank-verify.icu"
+   ]
+  },
+  {
+   "text": "【緊急】アカウント停止のお知らせ。本人確認のためパスワードを入力してください https://amazon-jp-kakunin.top",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_CREDENTIAL_FORM",
+    "IND_URGENCY_PRESSURE",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "amazon-jp-kakunin.top"
+   ]
+  },
+  {
+   "text": "Google: New sign-in on Windows. If this was you, you don't need to do anything. Check activity at https://myaccount.google.com/notifications",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "google.com"
+   ]
+  },
+  {
+   "text": "SCB: รายการโอนเงินสำเร็จ 500.00 บาท ดูรายละเอียดที่แอป SCB EASY หรือ https://www.scb.co.th",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "scb.co.th"
+   ]
+  },
+  {
+   "text": "ไปรษณีย์ไทย: พัสดุของคุณ EF123456789TH นำจ่ายสำเร็จแล้ว ติดตามพัสดุได้ที่ https://track.thailandpost.co.th",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "thailandpost.co.th"
+   ]
+  },
+  {
+   "text": "Hey, are we still meeting for lunch at 12? I'll be there around noon. Let me know if you're running late.",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "I went shopping today and bought a pineapple. The shipping was free, in my opinion a great deal!",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "Amazon: Your order #112-3344556 has shipped and will arrive Thursday. Track it at https://www.amazon.com/your-orders",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "amazon.com"
+   ]
+  },
+  {
+   "text": "วันนี้ไปกินข้าวกันไหม เจอกันที่ร้านเดิมตอนเที่ยงนะ ขับรถขึ้นทางด่วนมาเลย",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "Your pull request was merged. View the commit at https://github.com/example/project/pull/42",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "github.com"
+   ]
+  },
+  {
+   "text": "Police warn the public about a new scam where callers claim there is an arrest warrant. Read more at https://www.bbc.com/news",
+   "score": 10,
+   "tier": "LOW",
+   "findings": [
+    "IND_AUTHORITY_MENTION"
+   ],
+   "domains": [
+    "bbc.com"
+   ]
+  },
+  {
+   "text": "Search the web faster with Google. Visit https://www.google.co.uk to get started.",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "google.co.uk"
+   ]
+  },
+  {
+   "text": "LINE: มีการเข้าสู่ระบบบัญชี LINE ของคุณจากอุปกรณ์ใหม่ หากไม่ใช่คุณ โปรดเปลี่ยนรหัสผ่านที่แอป LINE",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "Hi team, please update the spreadsheet with your numbers by Friday and confirm once done. Thanks, Anna",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "PayPal: You sent $20.00 USD to John Smith. View details in the PayPal app or at https://www.paypal.com/activity",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "paypal.com"
+   ]
+  },
+  {
+   "text": "Spotify: Your Premium plan renews on 12 Dec for $10.99. Manage your plan at https://www.spotify.com/account",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "spotify.com"
+   ]
+  },
+  {
+   "text": "Your Microsoft account password was changed. If this was you, you can safely ignore this email. https://account.microsoft.com/security",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "microsoft.com"
+   ]
+  },
+  {
+   "text": "Stack Overflow: Someone answered your question. https://stackoverflow.com/questions/12345",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "stackoverflow.com"
+   ]
+  },
+  {
+   "text": "Bonjour Marie, la réunion est reportée à jeudi. Merci de confirmer votre présence.",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "For questions please email contact.us@company.com and we will reply within two working days.",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "Confirm your password: https://paypal-check.xyz/login",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_CREDENTIAL_FORM",
+    "IND_REQUEST_VIA_UNTRUSTED_LINK"
+   ],
+   "domains": [
+    "paypal-check.xyz"
+   ]
+  },
+  {
+   "text": "密码：mao123",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  }
+ ],
+ "images": [
+  {
+   "file": "sample_delivery_quish.png",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_THREAT_INTEL_MALICIOUS",
+    "IND_BRAND_IMPERSONATION",
+    "IND_SUSPICIOUS_TLD",
+    "IND_DECEPTIVE_DOMAIN_WORDS",
+    "IND_QUISHING_MISMATCH",
+    "IND_ADVANCE_FEE",
+    "IND_DELIVERY_SMISHING",
+    "IND_URGENCY_PRESSURE",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "secure-bank-verification.xyz"
+   ]
+  },
+  {
+   "file": "sample_google_clean.png",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "google.com"
+   ]
+  },
+  {
+   "file": "sample_netflix_sms.png",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_THREAT_INTEL_MALICIOUS",
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_CREDENTIAL_FORM",
+    "IND_URGENCY_PRESSURE",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "netflix-payment-update.xyz"
+   ]
+  },
+  {
+   "file": "sample_paypal_phish.png",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_THREAT_INTEL_MALICIOUS",
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_CREDENTIAL_FORM",
+    "IND_URGENCY_PRESSURE",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "secure-paypal-login.xyz"
+   ]
+  },
+  {
+   "file": "sample_thai_kbank_phish.png",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_THREAT_INTEL_MALICIOUS",
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_CREDENTIAL_FORM",
+    "IND_URGENCY_PRESSURE",
+    "IND_CALLBACK_NUMBER",
+    "IND_LINK_CALL_TO_ACTION",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "kbank-verify-security.cc"
+   ]
+  },
+  {
+   "file": "sample_thai_post_smishing.png",
+   "score": 100,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_THREAT_INTEL_MALICIOUS",
+    "IND_BRAND_IMPERSONATION",
+    "IND_LOOKALIKE_DOMAIN",
+    "IND_SUSPICIOUS_TLD",
+    "IND_DELIVERY_SMISHING",
+    "IND_URGENCY_PRESSURE",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": [
+    "thailandpost-track-fee.top"
+   ]
+  }
+ ]
+}
