@@ -7,19 +7,20 @@ itself "Trusted Sender", and mail that uses the reader's own name or address as 
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Set
 
 from backend.services.domain_endings import REAL_DOMAIN_ENDINGS
 from backend.services.url_analyzer import (
-    FILE_EXTENSIONS, MULTI_PART_SUFFIXES, edit_distance_at_most_one, is_official_domain, registrable_domain
+    CONFUSABLE_CHARS, FILE_EXTENSIONS, MULTI_PART_SUFFIXES, edit_distance_at_most_one, is_official_domain, registrable_domain
 )
 
 _MAX_LINES = 400
 _ADDRESS = r"[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9\-]{1,63}(?:\.[A-Za-z0-9\-]{1,63}){1,8}"
 _ADDRESS_RE = re.compile(r"(?<![\w.%+\-])" + _ADDRESS)
 _ADDRESS_ONLY_RE = re.compile(r"[\s<(\[•·|]*" + _ADDRESS + r"[\s>)\]•·|v˅⌄]*")
-_NAME_THEN_ADDRESS_RE = re.compile(r"\s*([^\n<>@]{2,80}?)\s*[<(\[]\s*(" + _ADDRESS + r")")
+_NAME_THEN_ADDRESS_RE = re.compile(r"\s*([^\n<>@•·]{2,80}?)\s*[<(\[•·]\s*(" + _ADDRESS + r")")
 # "service@bank.com <somebody@elsewhere.com>": the first address is only a name, the second one is real
 _ADDRESS_AS_NAME_RE = re.compile(
     r"(?<![\w.%+\-])[\"'“]?(" + _ADDRESS + r")[\"'”]?\s{0,3}[<(\[]\s{0,3}(" + _ADDRESS + r")"
@@ -114,6 +115,8 @@ def _join_wrapped_addresses(text: str) -> str:
     """Repairs an address that a narrow screen splits over two lines ('name@mail.exam' / 'ple.com>')."""
     def join(m: "re.Match[str]") -> str:
         start, rest = m.group(1), m.group(2)
+        if rest.startswith("."):
+            return start + rest  # 'name@mail' / '.com': Gmail breaks a long address before the last dot
         if _ending(start) in REAL_DOMAIN_ENDINGS and "." in start:
             return m.group(0)
         whole = start + rest
@@ -121,7 +124,7 @@ def _join_wrapped_addresses(text: str) -> str:
             return m.group(0)
         return whole
 
-    return re.sub(r"(?<=\w)(@[A-Za-z0-9.\-]{0,120})\n[ \t]{0,20}([A-Za-z0-9\-]{1,63}(?:\.[A-Za-z0-9\-]{1,63}){0,6})(?=[>)\s]|$)", join, text)
+    return re.sub(r"(?<=\w)(@[A-Za-z0-9.\-]{0,120})\n[ \t]{0,20}(\.?[A-Za-z0-9\-]{1,63}(?:\.[A-Za-z0-9\-]{1,63}){0,6})(?=[>)\s]|$)", join, text)
 
 
 def read_mail_parties(text: str) -> List[MailParty]:
@@ -178,6 +181,49 @@ def recipient_addresses(text: str) -> Set[str]:
     found.update(_GREETING_RE.findall(text))
     found.update(_SENT_TO_RE.findall(text))
     return {a.lower().rstrip(".") for a in found}
+
+
+_INVISIBLE = dict.fromkeys(map(ord, "\u200b\u2060\ufeff\u00ad"))
+_WORD_RE = re.compile(r"[^\s]{1,80}")
+
+
+def _is_styled(ch: str) -> bool:
+    return "\U0001d400" <= ch <= "\U0001d7ff"  # bold, italic and script copies of ordinary letters
+
+
+def _imitates_latin(ch: str) -> bool:
+    return ord(ch) > 0x36F and ch.lower() in CONFUSABLE_CHARS
+
+
+def plain_letters(text: str) -> str:
+    """
+    Undoes letters that are disguised to slip past filters: styled copies of letters, invisible characters, and
+    Cyrillic or Greek letters inside a Latin word. Web addresses keep their letters, which are checked separately.
+    """
+    if text.isascii():
+        return text
+    text = "".join(unicodedata.normalize("NFKC", c) if _is_styled(c) else c for c in text.translate(_INVISIBLE))
+
+    def repair(m: "re.Match[str]") -> str:
+        word = m.group(0)
+        if "." in word.strip(".,!?") or "/" in word or not re.search(r"[a-zA-Z]", word):
+            return word
+        return "".join(
+            (CONFUSABLE_CHARS[c.lower()].upper() if c.isupper() else CONFUSABLE_CHARS[c.lower()]) if _imitates_latin(c) else c
+            for c in word
+        )
+
+    return _WORD_RE.sub(repair, text)
+
+
+def find_disguised_word(text: str) -> Optional[str]:
+    """A word that mixes ordinary letters with look-alikes. A word that is bold as a whole is only decoration."""
+    if text.isascii():
+        return None
+    for word in re.findall(r"[^\W\d_]{4,40}", text):
+        if sum(c.isascii() for c in word) >= 2 and any(_is_styled(c) or _imitates_latin(c) for c in word):
+            return word
+    return None
 
 
 def _letters(value: str) -> str:

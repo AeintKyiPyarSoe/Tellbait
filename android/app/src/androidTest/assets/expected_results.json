@@ -72,12 +72,13 @@
   },
   {
    "text": "Sign in to your account: https://www.pаypal.com/signin",
-   "score": 67,
-   "tier": "HIGH",
+   "score": 92,
+   "tier": "CRITICAL",
    "findings": [
     "IND_BRAND_IMPERSONATION",
     "IND_LOOKALIKE_DOMAIN",
-    "IND_HOMOGLYPH_ATTACK"
+    "IND_HOMOGLYPH_ATTACK",
+    "IND_DISGUISED_LETTERS"
    ],
    "domains": [
     "pаypal.com"

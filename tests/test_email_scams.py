@@ -12,7 +12,7 @@ from backend.services.domain_endings import REAL_DOMAIN_ENDINGS
 from backend.services.nlp_analyzer import classify_sentence
 from backend.services.ocr_engine import extract_text_from_image
 from backend.services.remediation_engine import generate_remediation_plan
-from backend.services.sender_checks import check_sender, has_impossible_ending, read_mail_parties, recipient_addresses
+from backend.services.sender_checks import check_sender, has_impossible_ending, plain_letters, read_mail_parties, recipient_addresses
 from backend.services.storage_lures import storage_cues, storage_lure_weight
 from tests.test_detection_accuracy import assess
 
@@ -45,6 +45,9 @@ def test_real_private_and_misread_endings_are_not_called_made_up(domain):
     ("From\nAlex Morgan\nalert@qzkvt.bdb", "IND_IMPOSSIBLE_SENDER_ADDRESS"),
     ("Cloud Storage\nalert-604-118275@qzkvt.bdb\nto me", "IND_IMPOSSIBLE_SENDER_ADDRESS"),
     ("From: Alex <alert-604-118275@\nqzkvt.bdb>", "IND_IMPOSSIBLE_SENDER_ADDRESS"),
+    ("From\nAlex • alert-604-118275@qzkvt\n.bdb\nSent by Trusted Sender • alex@example\n.com", "IND_IMPOSSIBLE_SENDER_ADDRESS"),
+    ("From\nAlex • alert-604-118275@qzkvt\n.bdb\nSent by Trusted Sender • alex@example\n.com", "IND_SELF_DECLARED_TRUST"),
+    ("From\nalexmorgan • alert-604-118275@qzkvt\n.bdb\nSent by Trusted Sender • alexmorgan@example\n.com", "IND_OWN_NAME_AS_SENDER"),
     ("จาก: คลาวด์ <alert@qzkvt.bdb>", "IND_IMPOSSIBLE_SENDER_ADDRESS"),
     ("From: Help <alert-604-118275@example.net>", "IND_RANDOM_SENDER_NUMBERS"),
     ("Sent by: Trusted Sender <alex@example.com>", "IND_SELF_DECLARED_TRUST"),
@@ -91,6 +94,7 @@ def test_mail_parties_are_read_in_the_styles_of_common_mail_apps():
 def test_address_split_over_two_lines_is_not_called_made_up():
     assert check_sender("From: Nina <nina@mail.exam\nple.com>") == []
     assert check_sender("From: Nina <nina@mail.example.com>\nSpam") == []
+    assert check_sender("From\nNina Park • nina@example\n.com\nTo\nalex@example\n.co.th") == []
 
 
 def test_the_readers_own_address_is_not_taken_for_the_sender():
@@ -128,6 +132,36 @@ def test_brand_name_with_the_address_of_another_company():
 ])
 def test_parts_of_a_fake_storage_notice(text, cue):
     assert cue in storage_cues(text)
+
+
+def test_order_confirmation_from_nobody():
+    """As read from a screenshot: the copyright sign is lost and the table is out of order."""
+    text = ("DETAILS OF THE ORDER\nSubscription plan\n250 GB\nExpiration date\nSee account\n"
+            "You are receiving this email regarding your subscription.\n) 2026 Cloud Storage. All rights reserved.")
+    risk, *_ = assess(text)
+    assert risk["severity_tier"] == "MEDIUM"
+    assert {"IND_NAMELESS_COMPANY", "IND_VAGUE_ORDER_DETAILS"} <= {i["code"] for i in risk["indicators"]}
+    for genuine in ["© 2026 Google LLC. All rights reserved.", "In 2026 cloud storage became cheaper.", "Expiration date: 4 May 2026"]:
+        assert assess(genuine)[0]["composite_risk_score"] == 0, genuine
+
+
+@pytest.mark.parametrize("word", ["P\U0001d5eeym\U0001d5f2nt", "P\u0430yment", "Acc\u043eunt"])
+def test_disguised_letters_are_reported_and_read(word):
+    risk, *_ = assess(f"{word} declined. Update your payment details now.")
+    assert "IND_DISGUISED_LETTERS" in {i["code"] for i in risk["indicators"]}
+    assert word not in plain_letters(word) and plain_letters(word) in ("Payment", "Account")
+
+
+@pytest.mark.parametrize("text", [
+    "\U0001d5e6\U0001d5ee\U0001d5f9\U0001d5f2 today in our shop", "Привет, как дела?", "Καλημέρα from Athens", "ＳＡＬＥ 20%", "Crème brûlée café",
+    "สวัสดี hello", "日本語とEnglish",
+])
+def test_decoration_and_other_alphabets_are_not_disguise(text):
+    assert "IND_DISGUISED_LETTERS" not in codes(text)
+
+
+def test_look_alike_letters_in_a_link_are_not_repaired():
+    assert plain_letters("Sign in at https://www.p\u0430ypal.com/signin") == "Sign in at https://www.p\u0430ypal.com/signin"
 
 
 def test_one_part_of_a_storage_notice_alone_weighs_little():

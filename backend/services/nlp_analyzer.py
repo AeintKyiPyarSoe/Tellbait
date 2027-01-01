@@ -11,8 +11,8 @@ the higher that archetype scores. Each archetype is counted once per message.
 import re
 from typing import Dict, Any, List, Optional, Tuple
 
-from backend.services.sender_checks import check_sender
-from backend.services.storage_lures import storage_cues, storage_lure_weight
+from backend.services.sender_checks import check_sender, find_disguised_word, plain_letters
+from backend.services.storage_lures import NAMELESS_COPYRIGHT, VAGUE_ORDER, storage_cues, storage_lure_weight
 
 # ==============================================================================
 # Multilingual Threat Matrices & Pattern Schedules
@@ -516,7 +516,7 @@ def classify_sentence(sentence: str, box: Optional[Dict[str, float]] = None) -> 
     Classifies a single sentence or line of text across multiple languages.
     Determines threat category, per-line weight, and layman explanation (bilingual if Thai detected).
     """
-    clean = sentence.strip()
+    clean = plain_letters(sentence.strip())
     if len(clean) < 3:
         return _neutral(clean, box, "Standard informational text.")
 
@@ -781,7 +781,7 @@ def analyze_text_semantics(
     2. Classifies every sentence with threat tags and coordinates.
     3. Scores each scam archetype once for the whole message and computes a text phishing score (0-100).
     """
-    clean_full = (full_text or "").strip()
+    clean_full = plain_letters((full_text or "").strip())
     lang_info = analyze_languages(clean_full)
     detected_langs = lang_info["detected_languages"]
     is_thai = "th" in detected_langs
@@ -921,6 +921,32 @@ def analyze_text_semantics(
             strong=storage_weight >= 20
         )
 
+    if re.search(NAMELESS_COPYRIGHT, clean_full):
+        add_finding(
+            "nameless", "IND_NAMELESS_COMPANY", 30,
+            "No Real Company Name", "ไม่มีชื่อบริษัทจริง (No Real Company Name)",
+            "The message is signed by a general word such as 'Cloud Storage' instead of a company. "
+            "A real service tells you who it is.",
+            [NAMELESS_COPYRIGHT]
+        )
+    if re.search(VAGUE_ORDER, clean_full):
+        add_finding(
+            "nameless", "IND_VAGUE_ORDER_DETAILS", 10,
+            "Order Details Without Details", "รายละเอียดคำสั่งซื้อไม่ชัดเจน (Vague Order Details)",
+            "It looks like an order confirmation, but where the date should be it says 'see account'. "
+            "A company that really has your order knows the date.",
+            [r"(?i)\bsee\s+(?:your\s+)?account\b"], strong=False
+        )
+    disguised = find_disguised_word(full_text or "")
+    if disguised:
+        add_finding(
+            "disguise", "IND_DISGUISED_LETTERS", 25,
+            "Letters Disguised to Slip Past Filters", "ใช้ตัวอักษรแปลงเพื่อหลบตัวกรอง (Disguised Letters)",
+            f"The word '{disguised}' mixes ordinary letters with look-alike characters. People do not type like this; "
+            "it is done so that spam filters cannot read the word.",
+            [re.escape(plain_letters(disguised))]
+        )
+
     for finding in check_sender(clean_full):
         line = next((s for s in sentence_classifications if finding["evidence"] in s["sentence"]), None)
         add_finding(
@@ -1014,6 +1040,8 @@ def analyze_text_semantics(
         primary_category = "เร่งรัดให้ชำระเงิน (Payment Demand)" if is_thai else "Payment Demand Scam"
     elif "storage" in strong_keys:
         primary_category = "หลอกเรื่องพื้นที่คลาวด์ / ต่ออายุสมาชิก (Cloud Storage Scam)" if is_thai else "Fake Cloud Storage / Renewal Notice"
+    elif strong_keys & {"nameless", "disguise"}:
+        primary_category = "ข้อความไม่ระบุตัวตนผู้ส่ง (Sender Hides Who It Is)" if is_thai else "Sender Hides Who It Is"
     elif "sender" in strong_keys:
         primary_category = "ผู้ส่งอีเมลปลอม (Fake E-mail Sender)" if is_thai else "Fake E-mail Sender"
     elif "urgency" in keys:

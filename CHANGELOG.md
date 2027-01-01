@@ -5,6 +5,7 @@
 ### New: checks learned from e-mail spam
 - **Who sent it:** ScamLens reports a sender address whose ending does not exist, such as `.bdb`, a sender that calls itself "Trusted Sender", your own name or another company's address used as the sender's name, and a brand name with a stranger's address. Smaller signs are long numbers in the address, different "From" and "Sent by" sites, a greeting by e-mail address, a warning such as "Payment_Declined" as the sender's name, and the spam warning of your mail app.
 - **Fake cloud-storage notices:** "your photos will be deleted", "storage 49 of 50 GB", "we couldn't renew your subscription" and "review billing" together are rated High or Critical. One of them alone stays Low, because genuine services send such notices too.
+- **Hidden identity:** a message signed by a general word such as "© Cloud Storage" instead of a company, and words with letters replaced by look-alikes so that spam filters cannot read them. ScamLens now reads such words.
 - **Fake virus alerts** that want you to call or click.
 - New advice for these scams in English and Thai.
 
@@ -18,7 +19,7 @@
 - Full-mailbox notices, small "shipping fee" lures, "send crypto, get double back", job offers that move to WhatsApp, and "suspicious order, call us" messages were rated too low.
 
 ### Changed
-- 102 new tests (359 in total). The Android app is compared with the PC version on 64 messages.
+- 117 new tests (374 in total). The Android app is compared with the PC version on 64 messages.
 
 ## 1.4.0 (January 2027)
 

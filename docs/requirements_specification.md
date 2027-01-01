@@ -239,6 +239,7 @@ sequenceDiagram
 | **FR-NLP-07** | Each scam archetype SHALL be scored **once per message** (more distinct cues of the same archetype raise its weight); a bare mention of police, a courier name, a price or the word "password" SHALL NOT by itself be scored as a scam cue. | P1 | Regression Corpus |
 | **FR-NLP-08** | The system SHALL check the sender details shown in an e-mail: address endings that do not exist (compared with the built-in IANA list), self-declared trust, another address or the reader's own name as the sender's name, different 'From' and 'Sent by' sites, long numbers in the address, a warning used as the sender's name, a greeting by e-mail address and the mail app's spam warning. An ending that text recognition may have misread SHALL NOT be reported. | P1 | Unit Test |
 | **FR-NLP-09** | The system SHALL recognise fake cloud-storage notices from the combination of claims (files will be lost, renewal failed, storage full) with a billing request, a nameless provider or contradicting sizes. One claim alone SHALL NOT raise the result above LOW. | P1 | Regression Corpus |
+| **FR-NLP-11** | The system SHALL read words whose letters are replaced by styled, invisible, Cyrillic or Greek look-alike characters, and report a word that mixes them with ordinary letters. Web addresses SHALL keep their letters for the homoglyph check. | P1 | Unit Test |
 | **FR-NLP-10** | Advice against sharing a code or password SHALL NOT be scored as a request for it. | P1 | Regression Corpus |
 
 ### 4.8 Multi-Factor Scam Risk Engine (RSK)
@@ -259,6 +260,7 @@ $$\text{Risk Score} = \min\left(100, \sum_{i=1}^{n} w_i \cdot I_i \right)$$
 - Text archetypes, each counted once per message (weight for one cue / for two or more distinct cues): Urgency $20/25$; Credential request $25/35$; Parcel problem $25/35$; Payment demand $20/30$; Account-deletion threat $25/35$; Prize lure $25/40$; Loan / refund lure $30/50$; Job / investment scheme $30/55$; Remote-access app $30/50$; Gift-card request $30/55$; Family impersonation $35/60$; Blackmail $25/60$; OTP / password hand-over $55$; Fake invoice with call-back $55$; Police / court coercion directed at the reader $60$.
 - Fake cloud-storage notice: $+10$ or $+20$ for one claim, $+20$ or $+35$ for two parts, $+55$ for three or more; fake virus alert: $+25/40$, only with a number, link or prompt to act on.
 - Sender details: address ending that does not exist $+30$; self-declared trust $+25$; another address as the sender's name $+25$, or $+45$ when it copies a known company; a warning or the reader's own name as the sender's name $+15$; long numbers, different 'From' and 'Sent by' sites or a greeting by address $+10$ each; the mail app's spam warning $+20$.
+- A general word in place of a company name $+30$; disguised letters $+25$; order details without a date $+10$.
 - Advisory-only mentions (bill, police, call-back number, link prompt): $+10$ to $+15$
 - Compound bonus (deadline + request + link/phone, or a sensitive request routed through an untrusted link, which includes a shared form or document): $+15$
 
