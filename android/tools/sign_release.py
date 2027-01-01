@@ -1,8 +1,8 @@
 """
 Signs the two Android files that GitHub built for a release and adds them to that release.
 
-  python android/tools/sign_release.py v1.4.0            signs and uploads
-  python android/tools/sign_release.py v1.4.0 --no-upload
+  python android/tools/sign_release.py v1.5.0            signs and uploads
+  python android/tools/sign_release.py v1.5.0 --no-upload
 
 Needs Java, the GitHub CLI (gh) and the signing key. The key is looked for in the folder
 ScamLens-signing-key in your user folder, or in SCAMLENS_KEY_DIR. Never share or commit that folder.

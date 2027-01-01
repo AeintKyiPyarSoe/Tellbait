@@ -31,7 +31,7 @@ COMPREHENSIVE_BRANDS = [
         "name": "DHL",
         "category": "Logistics & Courier",
         "website": "https://www.dhl.com",
-        "domains": ["dhl.com", "dhl-parcel.com", "mydhl.express.dhl", "dhl.de"]
+        "domains": ["dhl.com", "dhl-parcel.com", "mydhl.express.dhl", "dhl.de", "dhl.co.uk"]
     },
     {
         "name": "Royal Mail",
@@ -121,25 +121,25 @@ COMPREHENSIVE_BRANDS = [
         "name": "Microsoft",
         "category": "Technology & Cloud",
         "website": "https://www.microsoft.com",
-        "domains": ["microsoft.com", "live.com", "office.com", "outlook.com", "microsoftonline.com", "onedrive.com", "azure.com"]
+        "domains": ["microsoft.com", "live.com", "office.com", "outlook.com", "microsoftonline.com", "onedrive.com", "azure.com", "bing.com", "aka.ms"]
     },
     {
         "name": "Apple",
         "category": "Consumer Tech",
         "website": "https://www.apple.com",
-        "domains": ["apple.com", "icloud.com", "appleid.apple.com", "me.com"]
+        "domains": ["apple.com", "icloud.com", "appleid.apple.com", "me.com", "apple.com.cn", "apple.co", "itunes.com"]
     },
     {
         "name": "Google",
         "category": "Technology & Search",
         "website": "https://www.google.com",
-        "domains": ["google.com", "accounts.google.com", "gmail.com", "youtube.com", "google.co.uk"]
+        "domains": ["google.com", "accounts.google.com", "gmail.com", "youtube.com", "google.co.uk", "youtu.be", "g.co", "maps.app.goo.gl", "photos.app.goo.gl", "google.co.th", "google.co.jp", "google.co.in", "google.co.kr", "google.co.id", "google.com.sg", "google.com.my", "google.com.hk", "google.com.tw", "google.com.vn", "google.com.ph", "google.com.mm", "google.com.kh", "google.com.au", "google.com.br", "google.com.mx", "google.ca", "google.de", "google.fr", "google.es", "google.it", "google.nl"]
     },
     {
         "name": "Amazon",
         "category": "E-Commerce & Cloud",
         "website": "https://www.amazon.com",
-        "domains": ["amazon.com", "primevideo.com", "amazon.co.uk", "amazon.de", "aws.amazon.com"]
+        "domains": ["amazon.com", "primevideo.com", "amazon.co.uk", "amazon.de", "aws.amazon.com", "amazon.co.jp", "amazon.fr", "amazon.es", "amazon.it", "amazon.nl", "amazon.ca", "amazon.in", "amazon.sg", "amazon.cn", "amazon.com.au", "amazon.com.br", "amazon.com.mx", "amzn.to"]
     },
     
     # Streaming & Entertainment
@@ -153,7 +153,7 @@ COMPREHENSIVE_BRANDS = [
         "name": "Spotify",
         "category": "Music & Audio",
         "website": "https://www.spotify.com",
-        "domains": ["spotify.com"]
+        "domains": ["spotify.com", "spotify.link"]
     },
     {
         "name": "Disney+",
@@ -165,7 +165,7 @@ COMPREHENSIVE_BRANDS = [
         "name": "Steam",
         "category": "Gaming",
         "website": "https://store.steampowered.com",
-        "domains": ["steampowered.com", "steamcommunity.com"]
+        "domains": ["steampowered.com", "steamcommunity.com", "s.team"]
     },
 
     # Social Media & Messaging
@@ -173,7 +173,7 @@ COMPREHENSIVE_BRANDS = [
         "name": "Meta / Facebook",
         "category": "Social Media",
         "website": "https://www.facebook.com",
-        "domains": ["facebook.com", "meta.com", "instagram.com", "fb.com", "messenger.com"]
+        "domains": ["facebook.com", "meta.com", "instagram.com", "fb.com", "messenger.com", "fb.me", "m.me", "threads.net", "threads.com"]
     },
     {
         "name": "WhatsApp",
@@ -313,13 +313,13 @@ COMPREHENSIVE_BRANDS = [
         "name": "Shopee Thailand",
         "category": "E-Commerce",
         "website": "https://shopee.co.th",
-        "domains": ["shopee.co.th", "shopee.com"]
+        "domains": ["shopee.co.th", "shopee.com", "shopee.sg", "shopee.com.my", "shopee.ph", "shopee.vn", "shopee.co.id", "shopee.tw"]
     },
     {
         "name": "Lazada Thailand",
         "category": "E-Commerce",
         "website": "https://www.lazada.co.th",
-        "domains": ["lazada.co.th", "lazada.com"]
+        "domains": ["lazada.co.th", "lazada.com", "lazada.sg", "lazada.com.my", "lazada.com.ph", "lazada.vn", "lazada.co.id"]
     },
     {
         "name": "TikTok Shop",

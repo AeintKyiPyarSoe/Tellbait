@@ -38,10 +38,30 @@ _SPECIFIC_ADVICE = {
         "Do not install apps or share your screen at a stranger's request. Install apps only from the official app store.",
         "ห้ามติดตั้งแอปหรือแชร์หน้าจอตามคำขอของคนแปลกหน้า ติดตั้งแอปจากสโตร์ทางการเท่านั้น (Never install apps or share your screen on request)."
     ),
+    "IND_FAKE_VIRUS_ALERT": (
+        "SCAN_DEVICE_YOURSELF",
+        "Do not call the number or install anything from this message. Close it and scan your device with the antivirus program you already have.",
+        "ห้ามโทรหรือติดตั้งโปรแกรมใด ๆ จากข้อความนี้ ให้ปิดข้อความแล้วสแกนเครื่องด้วยโปรแกรมป้องกันไวรัสที่คุณมีอยู่ (Scan your device with your own antivirus)."
+    ),
     "IND_INVOICE_PHONE_TRAP": (
         "DO_NOT_CALL_NUMBER",
         "Do not call the phone number in the message. Check your real account or card statement for the charge instead.",
         "ห้ามโทรไปยังเบอร์ในข้อความ ให้ตรวจสอบรายการเรียกเก็บเงินจากบัญชีหรือใบแจ้งยอดจริงของคุณแทน (Do not call the number shown)."
+    ),
+    "IND_STORAGE_RENEWAL_LURE": (
+        "CHECK_STORAGE_YOURSELF",
+        "Do not use the button or link in the message. Open your real storage app (for example in your phone's settings) and check your space and payment there.",
+        "อย่ากดปุ่มหรือลิงก์ในข้อความ ให้เปิดแอปพื้นที่เก็บข้อมูลจริงของคุณ (เช่น ในการตั้งค่าโทรศัพท์) แล้วตรวจสอบพื้นที่และการชำระเงินที่นั่น (Check your storage in its real app, not through this message)."
+    ),
+    "IND_IMPOSSIBLE_SENDER_ADDRESS": (
+        "CHECK_SENDER_ADDRESS",
+        "Look at the full sender address, not only the name. Anyone can choose any name. Do not reply to this address.",
+        "ตรวจสอบที่อยู่อีเมลผู้ส่งแบบเต็ม ไม่ใช่แค่ชื่อ เพราะใครก็ตั้งชื่ออะไรก็ได้ และอย่าตอบกลับที่อยู่นี้ (Check the full sender address and do not reply)."
+    ),
+    "IND_ADDRESS_AS_SENDER_NAME": (
+        "CHECK_SENDER_ADDRESS",
+        "Look at the full sender address, not only the name. Anyone can choose any name. Do not reply to this address.",
+        "ตรวจสอบที่อยู่อีเมลผู้ส่งแบบเต็ม ไม่ใช่แค่ชื่อ เพราะใครก็ตั้งชื่ออะไรก็ได้ และอย่าตอบกลับที่อยู่นี้ (Check the full sender address and do not reply)."
     ),
     "IND_TASK_JOB_SCAM": (
         "REFUSE_ADVANCE_PAYMENT",

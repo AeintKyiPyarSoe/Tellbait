@@ -165,12 +165,14 @@
   },
   {
    "text": "This is Microsoft Support. Your computer is infected. Call 1-888-555-0133 immediately and install AnyDesk so our technician can fix it.",
-   "score": 65,
-   "tier": "HIGH",
+   "score": 100,
+   "tier": "CRITICAL",
    "findings": [
     "IND_REMOTE_ACCESS_TOOL",
+    "IND_FAKE_VIRUS_ALERT",
     "IND_URGENCY_PRESSURE",
-    "IND_CALLBACK_NUMBER"
+    "IND_CALLBACK_NUMBER",
+    "IND_COMPOUND_PRESSURE"
    ],
    "domains": []
   },
@@ -365,6 +367,71 @@
    ]
   },
   {
+   "text": "IMMEDIATE ACTION REQUIRED: Your Photos & Videos Are at Risk of Permanent Deletion!\nWe couldn't renew your cloud storage subscription\nStorage used 49.2 GB / 50 GB\nReview Billing & Update",
+   "score": 90,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_URGENCY_PRESSURE",
+    "IND_STORAGE_RENEWAL_LURE",
+    "IND_COMPOUND_PRESSURE"
+   ],
+   "domains": []
+  },
+  {
+   "text": "DETAILS OF THE ORDER\nSubscription plan 250 GB\nProduct Cloud storage\nStatus Not renewed\nReview Billing & Update",
+   "score": 55,
+   "tier": "HIGH",
+   "findings": [
+    "IND_STORAGE_RENEWAL_LURE"
+   ],
+   "domains": []
+  },
+  {
+   "text": "From: Alex Morgan <alert-604-118275@qzkvt.bdb>\nTo: me@example.com\nSent by: Trusted Sender <alex.morgan@example.com>\nStandard encryption (TLS)",
+   "score": 90,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_IMPOSSIBLE_SENDER_ADDRESS",
+    "IND_RANDOM_SENDER_NUMBERS",
+    "IND_OWN_NAME_AS_SENDER",
+    "IND_SENDER_MISMATCH",
+    "IND_SELF_DECLARED_TRUST"
+   ],
+   "domains": []
+  },
+  {
+   "text": "Payment_Declined\nDear alex.morgan@example.com,\nYour payment was declined. Your storage is full and your files will be deleted.",
+   "score": 90,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_PAYMENT_DEMAND",
+    "IND_STORAGE_RENEWAL_LURE",
+    "IND_GREETING_BY_ADDRESS",
+    "IND_NOTICE_AS_SENDER_NAME"
+   ],
+   "domains": []
+  },
+  {
+   "text": "support@paypal.com <billing-99812@mailer-out.com>\nWe could not process your payment",
+   "score": 55,
+   "tier": "HIGH",
+   "findings": [
+    "IND_STORAGE_RENEWAL_LURE",
+    "IND_ADDRESS_AS_SENDER_NAME"
+   ],
+   "domains": []
+  },
+  {
+   "text": "พื้นที่เก็บข้อมูลคลาวด์ของคุณเต็ม รูปภาพและวิดีโอจะถูกลบถาวร อัปเดตข้อมูลการชำระเงิน",
+   "score": 80,
+   "tier": "CRITICAL",
+   "findings": [
+    "IND_CREDENTIAL_FORM",
+    "IND_STORAGE_RENEWAL_LURE"
+   ],
+   "domains": []
+  },
+  {
    "text": "Google: New sign-in on Windows. If this was you, you don't need to do anything. Check activity at https://myaccount.google.com/notifications",
    "score": 0,
    "tier": "LOW",
@@ -515,6 +582,81 @@
    "domains": []
   },
   {
+   "text": "Google One\nYour storage is 92% full. You've used 13.8 GB of 15 GB. Get more storage at https://one.google.com/storage",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [
+    "IND_STORAGE_RENEWAL_LURE"
+   ],
+   "domains": [
+    "google.com"
+   ]
+  },
+  {
+   "text": "Your cloud storage subscription renews on 4 May for $1.99. No action is needed. Manage it in Settings.",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "From: Netflix <info@account.netflix.com>\nTo: me@gmail.com\nA new device is using your account. https://www.netflix.com/account",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "netflix.com"
+   ]
+  },
+  {
+   "text": "From: Nina Park <nina.park@example.com>\nTo: alex.morgan@example.com\nStandard encryption (TLS)\nHi Alex, the minutes are attached.",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "Why is this message in spam? It is similar to messages that were identified as spam in the past.\nSummer sale: 40% off all shoes! Unsubscribe",
+   "score": 20,
+   "tier": "LOW",
+   "findings": [
+    "IND_MAIL_APP_WARNING"
+   ],
+   "domains": []
+  },
+  {
+   "text": "Google: ค้นหาข้อมูลได้ที่ https://www.google.co.th",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": [
+    "google.co.th"
+   ]
+  },
+  {
+   "text": "Your OTP is 482913. Never share your OTP or password with anyone.",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "ห้ามบอกรหัส OTP กับใคร รหัส OTP ของคุณคือ 482913",
+   "score": 0,
+   "tier": "LOW",
+   "findings": [],
+   "domains": []
+  },
+  {
+   "text": "Your appointment is tomorrow at 9. To cancel, call 02-123-4567.",
+   "score": 15,
+   "tier": "LOW",
+   "findings": [
+    "IND_CALLBACK_NUMBER"
+   ],
+   "domains": []
+  },
+  {
    "text": "Confirm your password: https://paypal-check.xyz/login",
    "score": 100,
    "tier": "CRITICAL",
@@ -577,6 +719,8 @@
     "IND_SUSPICIOUS_TLD",
     "IND_CREDENTIAL_FORM",
     "IND_URGENCY_PRESSURE",
+    "IND_STORAGE_RENEWAL_LURE",
+    "IND_LINK_CALL_TO_ACTION",
     "IND_COMPOUND_PRESSURE"
    ],
    "domains": [

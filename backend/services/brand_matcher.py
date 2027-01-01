@@ -9,12 +9,24 @@ from typing import List, Dict, Any
 from sqlalchemy.orm import Session
 from backend.database.models import BrandModel
 from backend.services.brand_aliases import SHARED_DOCUMENT_HOSTS, USER_PUBLISHED_HOSTS, find_brand_mention
+from backend.services.sender_checks import read_mail_parties, recipient_addresses
+from backend.services.url_analyzer import is_service_word
 
 FREE_EMAIL_DOMAINS = {
     "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "aol.com", "yandex.com", "mail.com",
     "proton.me", "protonmail.com", "live.com", "icloud.com", "gmx.com", "zoho.com", "qq.com", "163.com"
 }
-EMAIL_REGEX = re.compile(r"\b[A-Za-z0-9._%+-]{1,64}@([A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,10})\b")
+EMAIL_REGEX = re.compile(r"\b([A-Za-z0-9._%+-]{1,64}@([A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,10}))\b")
+
+# Genuine senders that do not use the brand's website address
+BRAND_MAIL_DOMAINS = ["facebookmail.com"]
+
+
+def _is_own_company(sender_name: str, domain: str) -> bool:
+    """'Apple Pie Shop <hello@applepieshop.com>': the address repeats the other words of the name, so it fits."""
+    site = domain.replace("-", "")
+    words = re.findall(r"[a-z]{3,}", sender_name.lower())
+    return any(w in site and not is_service_word(w) for w in words[1:])
 
 
 def _host_matches(host: str, domains: List[str]) -> bool:
@@ -29,6 +41,7 @@ def _empty_result() -> Dict[str, Any]:
         "is_impersonation": False,
         "is_authentic_match": False,
         "free_email_impersonation": False,
+        "sender_domain_mismatch": None,
         "lookalike_domain": False,
         "official_domains": [],
         "mismatched_urls": [],
@@ -128,13 +141,30 @@ def verify_brand_integrity(
             if effective.get("lookalike_brand") or url_item.get("lookalike_brand"):
                 lookalike_domain = True
 
-    # Check 2: corporate brand "writing" from a free personal mailbox (PayPal <...@gmail.com>)
-    for ed in EMAIL_REGEX.findall(text):
+    # Check 2: corporate brand "writing" from a free personal mailbox (PayPal <...@gmail.com>).
+    # The reader's own address, in the To line or the greeting, says nothing about the sender.
+    readers = recipient_addresses(text)
+    for address, ed in EMAIL_REGEX.findall(text):
         ed_low = ed.lower()
+        if address.lower() in readers:
+            continue
         if ed_low in FREE_EMAIL_DOMAINS and not _host_matches(ed_low, official_domains):
             free_email_impersonation = True
             impersonation_found = True
             mismatched_urls.append(f"email sender: @{ed_low}")
+
+    # Check 3: the sender is called like a brand, but the address belongs to somebody else
+    sender_domain_mismatch = None
+    for party in read_mail_parties(text):
+        named = [n for n in ordered if party.role == "from" and find_brand_mention(n, party.name) is not None]
+        if (named and party.domain not in FREE_EMAIL_DOMAINS and not _host_matches(party.domain, all_official)
+                and not _host_matches(party.domain, BRAND_MAIL_DOMAINS) and not _is_own_company(party.name, party.domain)):
+            sender_domain_mismatch = party.domain
+            impersonation_found = True
+            primary_brand = primary_brand if primary_brand in named else named[0]
+            official_domains = domains_by_brand.get(primary_brand, [])
+            mismatched_urls.append(f"email sender: @{party.domain}")
+            break
 
     return {
         "has_brand": True,
@@ -143,6 +173,7 @@ def verify_brand_integrity(
         "is_impersonation": impersonation_found,
         "is_authentic_match": authentic_found and not impersonation_found,
         "free_email_impersonation": free_email_impersonation,
+        "sender_domain_mismatch": sender_domain_mismatch,
         "lookalike_domain": lookalike_domain,
         "official_domains": official_domains,
         "mismatched_urls": mismatched_urls,

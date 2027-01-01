@@ -34,7 +34,7 @@ SUSPICIOUS_TLDS = {
 URL_SHORTENERS = {
     "bit.ly", "bitly.com", "tinyurl.com", "t.co", "ow.ly", "is.gd", "cutt.ly", "rb.gy",
     "shorturl.at", "shorturl.asia", "lin.ee", "goo.gl", "buff.ly", "rebrand.ly",
-    "tiny.cc", "t.ly", "s.id", "v.gd", "qrco.de", "me-qr.com", "short.io", "bl.ink"
+    "tiny.cc", "t.ly", "s.id", "v.gd", "qrco.de", "me-qr.com", "short.io", "bl.ink", "lnkd.in"
 }
 
 # Free cloud hosting and developer platforms frequently abused for zero-day phishing sites
@@ -99,7 +99,7 @@ def _is_missing_space(candidate: str) -> bool:
         and before.isalpha() and before[-1:].islower()
     )
 
-_FILE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".pdf", ".exe", ".gif", ".txt", ".doc", ".docx", ".zip", ".apk", ".py", ".js", ".html", ".csv", ".xlsx")
+FILE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".pdf", ".exe", ".gif", ".txt", ".doc", ".docx", ".zip", ".apk", ".py", ".js", ".html", ".csv", ".xlsx")
 
 # Cyrillic / Greek letters that are visually identical to Latin letters
 CONFUSABLE_CHARS = {
@@ -159,6 +159,11 @@ def _registrable_parts(host: str) -> Tuple[str, str, str, List[str]]:
     suffix = ".".join(parts[-suffix_len:])
     label = parts[-suffix_len - 1]
     return f"{label}.{suffix}", label, suffix, parts[:-suffix_len - 1]
+
+
+def registrable_domain(host: str) -> str:
+    """'mail.shop.co.th' -> 'shop.co.th': the part of a hostname that somebody has registered."""
+    return _registrable_parts(host.lower().rstrip("."))[0]
 
 
 _OFFICIAL_DOMAINS: Optional[Set[str]] = None
@@ -404,7 +409,7 @@ def is_ip_address(host: str) -> bool:
     return bool(re.fullmatch(r"\d{8,10}|0x[0-9a-f]{8}", h, re.IGNORECASE))
 
 
-def _edit_distance_at_most_one(a: str, b: str) -> bool:
+def edit_distance_at_most_one(a: str, b: str) -> bool:
     """True if a and b differ by at most one insertion, deletion, substitution or adjacent swap."""
     if a == b:
         return True
@@ -456,7 +461,7 @@ def find_lookalike_brand(host: str) -> Optional[str]:
                 if kw not in _EVERYDAY_BRAND_WORDS or _GLUE_PATTERN.fullmatch(tok.replace(kw, "", 1)):
                     return brand
             # 3. One-character typo of a longer brand name: 'netfilx', 'paypai'
-            if len(kw) >= 6 and abs(len(tok) - len(kw)) <= 1 and tok[0] == kw[0] and _edit_distance_at_most_one(tok, kw):
+            if len(kw) >= 6 and abs(len(tok) - len(kw)) <= 1 and tok[0] == kw[0] and edit_distance_at_most_one(tok, kw):
                 return brand
     return None
 
@@ -477,8 +482,15 @@ _GLUE_PATTERN = re.compile(
     }, key=len, reverse=True)) + r"|\d){1,12}"
 )
 
+
+
+def is_service_word(word: str) -> bool:
+    """True for words such as 'support', 'security' or 'billing' that any company may add to its name."""
+    return bool(_GLUE_PATTERN.fullmatch(word))
+
+
 # Official-domain labels that are everyday words; never used as brand keywords on their own
-_GENERIC_BRAND_LABELS = {"live", "office", "line", "true", "meta", "cash", "express", "police", "outlook", "prime", "steam", "disney"}
+_GENERIC_BRAND_LABELS = {"live", "office", "line", "true", "meta", "cash", "express", "police", "outlook", "prime", "steam", "disney", "goo", "aka", "bing", "threads"}
 
 
 _DEFANGED_SCHEME = re.compile(r"(?<![a-z0-9])hxxp(?=s?(?::|\[:\])//)", re.IGNORECASE)
@@ -610,7 +622,7 @@ def extract_urls(text_content: str) -> List[str]:
         lowered = cleaned.lower()
         has_scheme = lowered.startswith(("http://", "https://", "www."))
         # Skip file names such as 'invoice.pdf' or 'photo.png'
-        if not has_scheme and "/" not in lowered and lowered.endswith(_FILE_EXTENSIONS):
+        if not has_scheme and "/" not in lowered and lowered.endswith(FILE_EXTENSIONS):
             continue
         if not has_scheme and "/" not in cleaned and _is_missing_space(cleaned):
             continue

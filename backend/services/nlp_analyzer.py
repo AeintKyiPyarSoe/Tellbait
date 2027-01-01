@@ -11,6 +11,9 @@ the higher that archetype scores. Each archetype is counted once per message.
 import re
 from typing import Dict, Any, List, Optional, Tuple
 
+from backend.services.sender_checks import check_sender
+from backend.services.storage_lures import storage_cues, storage_lure_weight
+
 # ==============================================================================
 # Multilingual Threat Matrices & Pattern Schedules
 # ==============================================================================
@@ -18,7 +21,7 @@ from typing import Dict, Any, List, Optional, Tuple
 # 1. Urgency & Coercion Triggers (Deadlines, Penalties, Pressure)
 URGENCY_PATTERNS = [
     # English
-    r"(?i)\b(?:within\s+\d+\s*(?:hours?|hrs?|mins?|minutes?|days?|seconds?))\b",
+    r"(?i)\bwithin\s+(?:\d+\s*(?:hours?|hrs?|mins?|minutes?|seconds?)|(?:\d|1[0-4])\s*(?:business\s+|working\s+)?days?)\b",  # 30 days is a normal term
     r"(?i)\b(?:immediately|urgent(?:ly)?|immediate\s+action|action\s+required|act\s+now)\b",
     r"(?i)\b(?:account\s+(?:will\s+be\s+|has\s+been\s+)?(?:suspended|restricted|locked|closed|blocked|terminated|disabled))\b",
     r"(?i)\b(?:final\s+warning|last\s+notice|time\s+sensitive|critical\s+alert|final\s+notice)\b",
@@ -31,7 +34,7 @@ URGENCY_PATTERNS = [
     # Thai ("ทางด่วน" = expressway, so it is excluded)
     r"(?:ระงับ|ถูกระงับ|อายัด|ล็อค|ปิดกั้น|ยกเลิก)บัญชี|บัญชี(?:ของ(?:ท่าน|คุณ))?(?:ถูก|จะถูก)(?:ระงับ|อายัด|ล็อค|ปิด)",
     r"(?:ด่วนที่สุด|(?<!ทาง)ด่วน|ทันที|ดำเนินการทันที|โปรดดำเนินการ|รีบดำเนินการ)",
-    r"ภายใน\s*\d+\s*(?:ชั่วโมง|ชม|วัน|นาที)",
+    r"ภายใน\s*(?:\d+\s*(?:ชั่วโมง|ชม|นาที)|(?<!\d)(?:\d|1[0-4])\s*วัน)",
     r"(?:ใกล้หมดอายุ|ก่อนถูกตัดสิทธิ์|หมดเขตภายใน|สิ้นสุดวันนี้)",
     r"(?:แจ้งเตือนความปลอดภัย|แจ้งเตือนด่วน|ความปลอดภัยขั้นวิกฤต)",
     # Spanish / French / German
@@ -47,7 +50,7 @@ URGENCY_PATTERNS = [
 CREDENTIAL_PATTERNS = [
     # English
     r"(?i)\b(?:enter\s+(?:your\s+)?(?:password|pin|passcode|security\s+code|credentials))\b",
-    r"(?i)\b(?:verify\s+(?:your\s+)?(?:account|identity|password|credentials|ownership|profile|seed\s+phrase|wallet))\b",
+    r"(?i)\b(?:(?:verify|validate)\s+(?:your\s+)?(?:account|identity|password|credentials|ownership|profile|seed\s+phrase|wallet))\b",
     r"(?i)\b(?:confirm\s+(?:your\s+)?(?:billing|password|credit\s+card|cvv|bank\s+details|ssn|social\s+security|credentials|identity|account|details|information))\b",
     r"(?i)\b(?:log\s*in\s+to\s+(?:verify|restore|unlock|reactivate|confirm|resolve))\b",
     r"(?i)\b(?:security\s+(?:check|verification|update|challenge|prompt))\b",
@@ -80,6 +83,7 @@ INVOICE_FINANCIAL_PATTERNS = [
     r"(?i)\b(?:amount\s+(?:was\s+)?charged|charged\s+to\s+your\s+account|debited\s+from|successfully\s+deducted)\b",
     r"(?i)\b(?:geek\s+squad|norton|mcafee|lifelock|best\s+buy|paypal\s+invoice)\b",
     r"(?i)\b(?:if\s+you\s+did\s+not\s+(?:authorize|make|recognize|order)|didn't\s+make\s+this\s+purchase)\b",
+    r"(?i)\b(?:suspicious|unauthori[sz]ed|unrecogni[sz]ed)\s+(?:order|charge|payment|purchase|transaction)\b",
     r"(?i)\b(?:to\s+(?:cancel|dispute|refund|claim\s+a\s+refund|stop\s+this\s+charge))\b",
     # Thai
     r"ใบแจ้งหนี้|ยอดชำระ|ตัดเงินอัตโนมัติ|หักเงินสำเร็จ|ค่าบริการรายปี|ต่ออายุ(?:สมาชิก)?",
@@ -101,6 +105,8 @@ DELIVERY_PATTERNS = [
     r"(?i)\b(?:customs\s+(?:fee|duty|clearance|tax|charge))\b",
     r"(?i)\b(?:reschedule\s+(?:your\s+)?delivery|update\s+(?:your\s+)?(?:delivery\s+)?address|incomplete\s+(?:street\s+)?address|missing\s+address|invalid\s+address)\b",
     r"(?i)\b(?:pay\s+(?:a\s+)?(?:redelivery|customs|postage)\s+fee|(?:re)?delivery\s+fee)\b",
+    r"(?i)\bpay\s+(?:the\s+|a\s+)?[\$£€฿]?\s?\d{1,4}(?:[.,]\d{1,2})?\s*(?:usd|thb|baht|eur|gbp)?\s*(?:for\s+)?(?:shipping|postage|delivery|redelivery|customs)\b",
+    r"(?i)\byou\s+have\s+\(?\d\)?\s+(?:package|parcel)s?\s+(?:waiting|pending)\b",
     # Thai
     r"พัสดุ(?:ของคุณ|ของท่าน)?(?:ตกค้าง|ส่งไม่สำเร็จ|ไม่สามารถจัดส่ง|ถูกระงับ|รอนำส่ง|เสียหาย|สูญหาย|ถูกตีกลับ)",
     r"ที่อยู่ไม่ถูกต้อง|อัปเดตที่อยู่|แก้ไขที่อยู่(?:จัดส่ง)?|ข้อมูลที่อยู่ไม่สมบูรณ์",
@@ -122,6 +128,7 @@ CTA_PATTERNS = [
     r"(?i)\badd\s+(?:our\s+|my\s+|us\s+on\s+|me\s+on\s+)?(?:line|whatsapp|telegram|wechat)\b",
     r"(?i)\b(?:unlock|verify|update|review|confirm|pay|log\s*in|sign\s*in|claim|appeal)\s+(?:it\s+)?(?:here|now|at|below|today)\b",
     # Thai
+    r"(?i)\breview\s+billing\b|\b(?:renew|upgrade|restore)\s+(?:now|storage|access|my\s+plan)\b|\bkeep\s+my\s+(?:photos|files|storage)\b",
     r"คลิก(?:ลิงก์|ลิ้งค์|ที่นี่)?|กด(?:ลิงก์|ลิ้งค์|ที่นี่)|แตะที่นี่",
     r"ยืนยันที่นี่|ดำเนินการที่ลิงก์",
     r"แอดไลน์|@line|เพิ่มเพื่อน|ติดต่อทางไลน์|ทักไลน์|lin\.ee",
@@ -177,9 +184,12 @@ JOB_CRYPTO_PATTERNS = [
     r"(?i)\b(?:double\s+your\s+(?:money|investment|crypto|deposit))\b",
     r"(?i)\b\d{1,3}\s?%\s+(?:daily|weekly|monthly|per\s+(?:day|week|month)|returns?|profit)",
     r"(?i)\b(?:insider|vip)\s+(?:trading\s+)?(?:tips?|signals?|group)\b|\bcrypto\s+signals?\b",
-    r"(?i)\b(?:deposit|transfer|invest|send)\s+(?:\$?\d[\d,]*\s*)?(?:usdt|btc|bitcoin|eth|crypto)\b",
+    r"(?i)\b(?:deposit|transfer|invest|send)\s+(?:\$?\d[\d,.]*\s*)?(?:usdt|btc|bitcoin|eth|crypto)\b",
     r"(?i)\bearn\s+(?:up\s+to\s+)?[\$฿£€]?\d[\d,]*(?:\s*[-–~]\s*[\$฿£€]?\d[\d,]*)?\s*(?:thb|baht|usd|dollars|บาท)?\s*(?:per|a|/|every)\s*(?:day|week|hour)\b",
     r"(?i)\b(?:rating|rate|review|like|liking|reviewing)\s+(?:products|videos|hotels|apps|posts)\b",
+    r"(?i)\bsend\s+\$?\d[\d,.]{0,10}\s*(?:usdt|btc|bitcoin|eth|crypto)\b[^\n]{0,40}\b(?:get|receive|earn)\b[^\n]{0,30}\b(?:back|double|twice)\b",
+    r"(?i)\bjobs?\b[^\n]{0,40}\d[\d,]{1,8}\s*(?:thb|baht|usd|dollars|บาท)?\s*(?:per|a|/)\s*(?:day|hour)\b",
+    r"(?i)\bjobs?\b[^\n]{0,120}\b(?:add|contact|message|text)\s+(?:my\s+|me\s+on\s+|us\s+on\s+|our\s+)(?:whatsapp|telegram|line)\b",
     r"(?i)\bwe\s+are\s+hiring\b|\bno\s+experience\s+(?:needed|required)\b|\brecruiter\s+from\b",
     r"(?i)\b(?:simple|easy|flexible)\s+(?:online\s+|remote\s+|part[- ]?time\s+)?(?:job|work|tasks?)\b",
     r"รับสมัครงานออนไลน์|ทำงานที่บ้าน|รายได้เสริม|กดรับออเดอร์|กดไลก์|รายได้วันละ|งานพาร์ทไทม์|ลงทุนกำไรสูง|การันตีผลตอบแทน|ปันผลรายวัน",
@@ -249,7 +259,7 @@ PAYMENT_DEMAND_PATTERNS = [
     r"(?i)\b(?:unpaid|outstanding|overdue)\s+(?:toll|balance|fee|fine|invoice|bill|tax|amount)\b",
     r"(?i)\bto\s+avoid\s+(?:a\s+|an\s+)?(?:late\s+fees?|penalt(?:y|ies)|suspension|legal\s+action|additional\s+charges|disconnection)\b",
     r"(?i)\bpay\s+(?:now|immediately|today|here)\b",
-    r"(?i)\b(?:payment\s+(?:declined|overdue|failed|unsuccessful|processing\s+error))\b",
+    r"(?i)\b(?:payment[\s_]+(?:(?:was|has|is)\s+(?:been\s+)?)?(?:declined|overdue|failed|unsuccessful|processing\s+error))\b",
     r"(?i)\bsend\s+(?:\$\s*\d[\d,]*\s+in\s+)?(?:cryptocurrency|bitcoin|btc|usdt|a\s+wire\s+transfer|money\s+via)\b",
     r"ค้างชำระ|ค่าปรับ|ชำระทันที|ชำระภายใน|ถูกตัด(?:ไฟ|น้ำ|สัญญาณ)|โอนเงิน(?:ทันที|ภายใน|เพื่อตรวจสอบ)|ต้องโอนเงิน",
     r"(?:逾期未缴|立即缴费|滞纳金|未払い料金|至急お支払い)"
@@ -263,6 +273,14 @@ LOAN_REFUND_PATTERNS = [
     r"(?i)\btax\s+refund\b.{0,60}\b(?:claim|pending|eligible|verify|confirm)\b",
     r"(?i)\b(?:processing|release|advance|activation)\s+fee\b",
     r"(?:快速贷款|低息贷款|退税通知|融資のご案内|還付金)"
+]
+
+# 18. Fake virus warnings that lead to a "support" number or a download
+VIRUS_ALERT_PATTERNS = [
+    r"(?i)\b(?:computer|pc|laptop|device|phone|windows|mac|system|browser)\b[^.!?\n]{0,50}?\b(?:infected|hacked|compromised|corrupted)\b",
+    r"(?i)\b(?:\d{1,3}|multiple|several|dangerous|serious)\s+(?:viruses|virus|threats|trojans?|malware|spyware)\b",
+    r"(?i)\b(?:virus|malware|trojan|spyware)\s+(?:was\s+|has\s+been\s+|alert|detected|found|warning|infection)",
+    r"(?:คอมพิวเตอร์|โทรศัพท์|เครื่อง|อุปกรณ์)(?:ของคุณ|ของท่าน)?[^.!?\n]{0,20}?(?:ติดไวรัส|ถูกแฮ[กค])|ตรวจพบไวรัส",
 ]
 
 # Words showing the reader personally is being told to act (turns a mention into a threat)
@@ -312,6 +330,34 @@ def split_sentences(text: str) -> List[str]:
         if pending:
             sentences.append(pending)
     return sentences
+
+
+# "Never share your code", "ห้ามบอกรหัส OTP": advice against the very thing that the patterns look for
+_ADVICE_AGAINST = re.compile(
+    r"(?i)(?:\b(?:never|not|don[’'`]?t|won[’'`]?t|cannot|can[’'`]?t)\s+(?:(?:ever|please|ask|asks|you|to|for|reply|or)\s+){0,5}"
+    r"|(?:ห้าม|อย่า|ไม่ควร|ไม่มีนโยบาย|จะไม่|ไม่เคย|ไม่มีการ)\s*(?:ท่าน|คุณ|ให้|ขอให้|สอบถาม|ทำการ|มีการ){0,3}\s*"
+    r"|(?:请勿|切勿|不要|不会)(?:向您)?)$"
+)
+
+
+def _without_safety_advice(text: str) -> str:
+    """Blanks requests for a code or password that are only mentioned to warn the reader against them."""
+    for pattern in OTP_SHARE_PATTERNS + CREDENTIAL_PATTERNS:
+        for m in re.finditer(pattern, text, re.IGNORECASE):
+            if _ADVICE_AGAINST.search(text[max(0, m.start() - 60):m.start()]):
+                text = text[:m.start()] + " " * (m.end() - m.start()) + text[m.end():]
+    return text
+
+
+_CANCEL_ONLY = re.compile(r"(?i)to\s+cancel")
+
+
+def _has_billing_claim(invoice_hits: List[str], text: str) -> bool:
+    """'To cancel' alone also ends a reminder for a dentist or a dinner; a fake invoice names a charge as well."""
+    return (
+        any(not _CANCEL_ONLY.fullmatch(hit.strip()) for hit in invoice_hits) or bool(CURRENCY_REGEX.search(text))
+        or bool(re.search(r"(?i)\bto\s+cancel\s+(?:(?:the|this|your)\s+)?(?:charge|payment|order|purchase|subscription|transaction|renewal)\b", text))
+    )
 
 
 def _only_fee_cue(text: str) -> bool:
@@ -476,17 +522,21 @@ def classify_sentence(sentence: str, box: Optional[Dict[str, float]] = None) -> 
 
     is_thai = bool(re.search(r"[฀-๿]", clean))
     low = clean.lower()
+    requests = _without_safety_advice(clean)
 
     hits = {
         "gov": _match_any(GOV_POLICE_PATTERNS, clean),
         "extortion": _match_any(EXTORTION_PATTERNS, clean),
-        "otp": _match_any(OTP_SHARE_PATTERNS, clean),
+        "otp": _match_any(OTP_SHARE_PATTERNS, requests),
         "gift": _match_any(GIFT_CARD_PATTERNS, clean),
         "remote": _match_any(REMOTE_ACCESS_PATTERNS, clean),
+        "virus": _match_any(VIRUS_ALERT_PATTERNS, clean),
         "family": _match_any(FAMILY_IMPERSONATION_PATTERNS, clean),
         "loan": _match_any(LOAN_REFUND_PATTERNS, clean),
         "invoice": _match_any(INVOICE_FINANCIAL_PATTERNS, clean),
-        "cred": _match_any(CREDENTIAL_PATTERNS, clean),
+        "cred": _match_any(CREDENTIAL_PATTERNS, requests),
+        "storage": sorted(storage_cues(clean)),
+        "sender": [f for f in check_sender(clean) if f["is_strong"]] if re.search(r"@|_|sender|ผู้ส่ง", low) else [],
         "delivery": _match_any(DELIVERY_PATTERNS, clean),
         "payment": _match_any(PAYMENT_DEMAND_PATTERNS, clean),
         "copyright": _match_any(COPYRIGHT_PATTERNS, clean),
@@ -554,7 +604,7 @@ def classify_sentence(sentence: str, box: Optional[Dict[str, float]] = None) -> 
         )
     if hits["loan"] and hits["delivery"] and _only_fee_cue(clean):
         hits["loan"] = []  # a parcel fee, not a loan
-    if hits["loan"] or (hits["invoice"] and (hits["vishing"] or hits["urgency"] or "cancel" in low or "ยกเลิก" in clean)):
+    if hits["loan"] or (hits["invoice"] and _has_billing_claim(hits["invoice"], clean) and (hits["vishing"] or hits["urgency"] or "cancel" in low or "ยกเลิก" in clean)):
         return result(
             "INVOICE", "หลอกแจ้งหนี้ / สินเชื่อปลอม (Fake Invoice & Loan Scam)" if is_thai else "Fake Invoice / Financial Scam",
             "CRITICAL", 30,
@@ -567,6 +617,16 @@ def classify_sentence(sentence: str, box: Optional[Dict[str, float]] = None) -> 
             "CRITICAL", 25,
             "หลอกให้กรอกรหัสผ่าน ขอรหัส OTP หรือยืนยันตัวตนเพื่อขโมยบัญชี" if is_thai
             else "Prompts for secret passwords, identity verification, or sign-in credentials."
+        )
+    if hits["sender"]:
+        finding = hits["sender"][0]
+        return result("SENDER", finding["title_th"] if is_thai else finding["title"], "HIGH", finding["weight"], finding["explanation"])
+    if storage_lure_weight(set(hits["storage"])) >= 20:
+        return result(
+            "STORAGE", "หลอกเรื่องพื้นที่คลาวด์ / ต่ออายุสมาชิก (Cloud Storage Scam)" if is_thai else "Cloud Storage / Renewal Lure",
+            "HIGH", 20,
+            "อ้างว่ารูปภาพหรือไฟล์จะถูกลบ หรือต่ออายุไม่สำเร็จ เพื่อให้รีบกรอกข้อมูลบัตร" if is_thai
+            else "Says that your files will be lost or a renewal failed, so that you hurry to a payment page."
         )
     if hits["delivery"]:
         return result(
@@ -581,6 +641,13 @@ def classify_sentence(sentence: str, box: Optional[Dict[str, float]] = None) -> 
             "HIGH", 25,
             "ข่มขู่ว่าจะปิดเพจหรือระงับบัญชีหากไม่กดยื่นอุทธรณ์ทันที" if is_thai
             else "Threatens immediate social media or account termination unless you submit an appeal."
+        )
+    if hits["virus"]:
+        return result(
+            "VIRUS", "แจ้งเตือนไวรัสปลอม (Fake Virus Alert)" if is_thai else "Virus Warning",
+            "HIGH", 20,
+            "อ้างว่าเครื่องติดไวรัสเพื่อให้โทรหรือติดตั้งโปรแกรม ให้สแกนด้วยโปรแกรมป้องกันไวรัสของคุณเอง" if is_thai
+            else "Says that your device is infected so that you call a number or install something. Scan it with your own antivirus instead."
         )
     if hits["payment"]:
         return result(
@@ -624,6 +691,13 @@ def classify_sentence(sentence: str, box: Optional[Dict[str, float]] = None) -> 
             "ชักชวนให้คลิกลิงก์ภายนอก หรือแอด LINE ปลอมเพื่อหลอกลวงต่อ" if is_thai
             else "Urges you to follow an unverified link or contact scammers via messaging app."
         )
+    if hits["storage"] and hits["storage"] != ["nameless_provider"]:
+        return result(
+            "STORAGE", "แจ้งเตือนพื้นที่เก็บข้อมูลหรือการชำระเงิน (Storage / Billing Notice)" if is_thai else "Storage / Billing Notice",
+            "MEDIUM", 10,
+            "ผู้ให้บริการจริงก็ส่งข้อความแบบนี้ ควรเปิดแอปหรือเว็บไซต์ของผู้ให้บริการเอง ไม่ใช่จากลิงก์ในข้อความ" if is_thai
+            else "Genuine services send this too. Check it in the service's own app or website, not through the message."
+        )
     if hits["gov"] or hits["invoice"]:
         return result(
             "MENTION", "ข้อความน่าสงสัย (Suspicious Communication)" if is_thai else "Billing / Authority Mention",
@@ -656,6 +730,9 @@ _ARCHETYPES: List[Tuple[str, List[str], int, int, str, str, str, str]] = [
     ("remote", REMOTE_ACCESS_PATTERNS, 30, 50, "IND_REMOTE_ACCESS_TOOL",
      "Remote-Control App / Install Request", "หลอกติดตั้งแอปควบคุมเครื่อง (Remote Access App)",
      "The message asks you to install an app or share your screen. That gives a stranger control of your device and banking apps."),
+    ("virus", VIRUS_ALERT_PATTERNS, 25, 40, "IND_FAKE_VIRUS_ALERT",
+     "Fake Virus Alert", "แจ้งเตือนไวรัสปลอม (Fake Virus Alert)",
+     "Says that your device is infected and tells you to call, click or install something. Real virus warnings come from your own antivirus program, never with a phone number."),
     ("family", FAMILY_IMPERSONATION_PATTERNS, 35, 60, "IND_FAMILY_IMPERSONATION",
      "Family Impersonation / Emergency Phone Scam", "แอบอ้างคนในครอบครัว (Family Impersonation Scam)",
      "Contains conversational cues claiming a lost phone or new number from family, typical of emergency fund transfer scams ('Hi Mum / Hi Dad')."),
@@ -686,10 +763,10 @@ _ARCHETYPES: List[Tuple[str, List[str], int, int, str, str, str, str]] = [
 ]
 
 _SENTENCE_CODE_FOR = {
-    "extortion": "EXTORTION", "otp": "OTP", "gift": "GIFT", "remote": "REMOTE", "family": "FAMILY",
+    "extortion": "EXTORTION", "otp": "OTP", "gift": "GIFT", "remote": "REMOTE", "virus": "VIRUS", "family": "FAMILY",
     "loan": "INVOICE", "credential": "CRED", "delivery": "DELIVERY", "payment": "PAYMENT",
     "copyright": "COPYRIGHT", "urgency": "URGENCY", "prize": "PRIZE", "job": "JOB",
-    "gov": "GOV", "invoice": "INVOICE", "vishing": "VISHING", "cta": "CTA"
+    "gov": "GOV", "invoice": "INVOICE", "vishing": "VISHING", "cta": "CTA", "storage": "STORAGE"
 }
 
 
@@ -709,6 +786,7 @@ def analyze_text_semantics(
     detected_langs = lang_info["detected_languages"]
     is_thai = "th" in detected_langs
     low_full = clean_full.lower()
+    request_text = _without_safety_advice(clean_full)
 
     # 1. Break down into sentence/line segments
     segments = []
@@ -755,7 +833,7 @@ def analyze_text_semantics(
 
     # Global pattern analysis across the full text
     urgency_hits = _match_any(URGENCY_PATTERNS, clean_full)
-    cred_hits = _match_any(CREDENTIAL_PATTERNS, clean_full)
+    cred_hits = _match_any(CREDENTIAL_PATTERNS, request_text)
     invoice_hits = _match_any(INVOICE_FINANCIAL_PATTERNS, clean_full)
     delivery_hits = _match_any(DELIVERY_PATTERNS, clean_full)
     vishing_hits = _match_any(VISHING_PHONE_PATTERNS, clean_full)
@@ -766,7 +844,7 @@ def analyze_text_semantics(
     family_hits = _match_any(FAMILY_IMPERSONATION_PATTERNS, clean_full)
     cta_hits = _match_any(CTA_PATTERNS, clean_full)
     loan_hits = _match_any(LOAN_REFUND_PATTERNS, clean_full)
-    otp_hits = _match_any(OTP_SHARE_PATTERNS, clean_full)
+    otp_hits = _match_any(OTP_SHARE_PATTERNS, request_text)
     gift_hits = _match_any(GIFT_CARD_PATTERNS, clean_full)
     extortion_hits = _match_any(EXTORTION_PATTERNS, clean_full)
     remote_hits = _match_any(REMOTE_ACCESS_PATTERNS, clean_full)
@@ -777,7 +855,7 @@ def analyze_text_semantics(
         vishing_hits or
         (phone_numbers and re.search(r"(?i)\b(?:call|cancel|support|refund|dispute)\b|ติดต่อ|โทร", clean_full))
     )
-    invoice_trap = bool(invoice_hits) and (callback_requested or "cancel" in low_full or "ยกเลิก" in clean_full or bool(urgency_hits))
+    invoice_trap = bool(invoice_hits) and _has_billing_claim(invoice_hits, clean_full) and (callback_requested or "cancel" in low_full or "ยกเลิก" in clean_full or bool(urgency_hits))
 
     # 3. Score each archetype once
     findings: List[Dict[str, Any]] = []
@@ -810,8 +888,11 @@ def analyze_text_semantics(
         )
 
     for key, patterns, w_one, w_many, code, title_en, title_th, expl in _ARCHETYPES:
-        cues = _distinct_cues(patterns, clean_full)
+        cues = _distinct_cues(patterns, request_text if key in ("otp", "credential") else clean_full)
         if cues == 0:
+            continue
+        # News and advice about viruses is ordinary; a warning that wants a call or a click is not
+        if key == "virus" and not (callback_requested or cta_hits or remote_hits or has_link):
             continue
         # A lone "in a meeting" / "bitcoin wallet" style cue is too weak to stand on its own
         if key == "gift" and not re.search(r"(?i)gift\s*card|บัตรของขวัญ|บัตรเติมเงิน|itunes|google\s+play", clean_full):
@@ -826,6 +907,28 @@ def analyze_text_semantics(
             continue
         add_finding(key, code, w_many if cues >= 2 else w_one, title_en, title_th, expl, patterns)
 
+    storage_weight = storage_lure_weight(storage_cues(clean_full))
+    if storage_weight:
+        add_finding(
+            "storage", "IND_STORAGE_RENEWAL_LURE", storage_weight,
+            "Fake Cloud Storage or Renewal Notice" if storage_weight >= 35 else "Storage or Renewal Notice",
+            "หลอกเรื่องพื้นที่คลาวด์ / ต่ออายุสมาชิก (Cloud Storage Scam)",
+            "Says that your storage is full, a renewal failed or your photos will be deleted, and sends you to a payment page. "
+            "Open your real storage account yourself to check; do not use the button in the message."
+            if storage_weight >= 35 else
+            "Mentions full storage, a failed renewal or files that will be deleted. Real services send such notices too, "
+            "so check it in the service's own app.",
+            strong=storage_weight >= 20
+        )
+
+    for finding in check_sender(clean_full):
+        line = next((s for s in sentence_classifications if finding["evidence"] in s["sentence"]), None)
+        add_finding(
+            finding["key"], finding["code"], finding["weight"], finding["title"], finding["title_th"],
+            finding["explanation"], strong=finding["is_strong"]
+        )
+        findings[-1].update(box=line.get("box") if line else None, quote=line["sentence"] if line else None)
+
     if invoice_trap:
         add_finding(
             "invoice", "IND_INVOICE_PHONE_TRAP", 55,
@@ -835,7 +938,7 @@ def analyze_text_semantics(
             + ". Scammers use this to get you to call fake call centers.",
             INVOICE_FINANCIAL_PATTERNS
         )
-    elif invoice_hits:
+    elif any(not _CANCEL_ONLY.fullmatch(hit.strip()) for hit in invoice_hits):
         add_finding(
             "invoice", "IND_BILLING_MENTION", 10,
             "Unverified Billing Mention", "ข้อความเกี่ยวกับการเงิน (Financial Notification)",
@@ -861,7 +964,7 @@ def analyze_text_semantics(
         )
 
     strong_keys = {f["key"] for f in findings if f["is_strong"]}
-    request_keys = strong_keys & {"credential", "delivery", "payment", "invoice", "gov", "copyright", "otp", "loan", "fee", "prize"}
+    request_keys = strong_keys & {"credential", "delivery", "payment", "invoice", "gov", "copyright", "otp", "loan", "fee", "prize", "storage", "virus"}
     if "urgency" in strong_keys and request_keys and has_action_channel:
         findings.append({
             "key": "compound", "code": "IND_COMPOUND_PRESSURE", "weight": 15,
@@ -887,12 +990,16 @@ def analyze_text_semantics(
         primary_category = "หลอกให้ซื้อบัตรของขวัญ (Gift Card Scam)" if is_thai else "Gift Card Impersonation Scam"
     elif "remote" in keys:
         primary_category = "หลอกติดตั้งแอปควบคุมเครื่อง (Remote Access Scam)" if is_thai else "Remote Access / Malicious App Scam"
+    elif "virus" in keys:
+        primary_category = "แจ้งเตือนไวรัสปลอม (Fake Virus Alert)" if is_thai else "Fake Invoice / Tech Support Scam"
     elif invoice_trap:
         primary_category = "หลอกแจ้งหนี้ / สินเชื่อปลอม (Fake Invoice & Loan Scam)" if is_thai else "Fake Invoice / Tech Support Scam"
     elif "loan" in keys:
         primary_category = "หลอกแจ้งหนี้ / สินเชื่อปลอม (Fake Invoice & Loan Scam)" if is_thai else "Loan / Refund Scam"
     elif "delivery" in keys:
         primary_category = "หลอกพัสดุตกค้าง (Delivery Smishing)" if is_thai else "Delivery / Postal Phishing"
+    elif storage_weight >= 35:
+        primary_category = "หลอกเรื่องพื้นที่คลาวด์ / ต่ออายุสมาชิก (Cloud Storage Scam)" if is_thai else "Fake Cloud Storage / Renewal Notice"
     elif "credential" in keys:
         primary_category = "หลอกขโมยรหัสผ่านและข้อมูลส่วนบุคคล (Credential Harvesting)" if is_thai else "Account Verification Phishing"
     elif "fee" in keys:
@@ -905,6 +1012,10 @@ def analyze_text_semantics(
         primary_category = "งานออนไลน์หลอกลวง (Employment / Task Scam)" if is_thai else "Employment / Investment Scam"
     elif "payment" in keys:
         primary_category = "เร่งรัดให้ชำระเงิน (Payment Demand)" if is_thai else "Payment Demand Scam"
+    elif "storage" in strong_keys:
+        primary_category = "หลอกเรื่องพื้นที่คลาวด์ / ต่ออายุสมาชิก (Cloud Storage Scam)" if is_thai else "Fake Cloud Storage / Renewal Notice"
+    elif "sender" in strong_keys:
+        primary_category = "ผู้ส่งอีเมลปลอม (Fake E-mail Sender)" if is_thai else "Fake E-mail Sender"
     elif "urgency" in keys:
         primary_category = "ข่มขู่และเร่งรัด (Urgent Account Pressure)" if is_thai else "Urgent Account Takeover"
     elif text_phishing_score >= 35:

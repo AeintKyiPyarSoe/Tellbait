@@ -21,6 +21,7 @@ import run as launcher
 from backend import config
 from backend.database.connection import SessionLocal, init_db
 from backend.database.models import BrandDomainModel, BrandModel
+from backend.database.seed import COMPREHENSIVE_BRANDS
 from backend.main import app
 from backend.routers.samples import SAMPLE_METADATA
 from backend.services import ocr_engine, qr_decoder
@@ -352,7 +353,8 @@ def test_brand_domains_of_an_older_database_are_brought_up_to_date():
     with SessionLocal() as db:
         lazada = db.query(BrandModel).filter(BrandModel.brand_name == "Lazada Thailand").one()
         assert lazada.brand_id == brand_id  # earlier scans still point at the same brand
-        assert {d.domain_pattern for d in lazada.domains} == {"lazada.co.th", "lazada.com"}
+        assert {d.domain_pattern for d in lazada.domains} == set(
+            next(b["domains"] for b in COMPREHENSIVE_BRANDS if b["name"] == "Lazada Thailand"))
         assert [d.domain_pattern for d in lazada.domains if d.is_primary] == ["lazada.co.th"]
     result = _scan_text("Lazada: your order has shipped. Track it: https://www.lazada.co.th/orders")
     assert "IND_BRAND_IMPERSONATION" not in _codes(result)

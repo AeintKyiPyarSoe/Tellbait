@@ -224,7 +224,7 @@ sequenceDiagram
 | **FR-BRD-02** | When a `brand_logo` is detected by the CV subsystem, the system SHALL identify the corresponding authoritative entity (e.g., Logo: "PayPal" $\rightarrow$ Authoritative Domain: `paypal.com`). | P1 | Integration Test |
 | **FR-BRD-03** | The system SHALL compare all extracted URLs against the authoritative domains of every brand claimed in the content. A link to the official site of a *different* catalog brand, or to a shared form or document (`docs.google.com`, `forms.gle`, `forms.office.com`), is treated as neutral, not as impersonation. Brand selection SHALL be deterministic. | P1 | Automated Test |
 | **FR-BRD-04** | If a brand is claimed (wordmark on screen, name in the text, or a link imitating it) AND an extracted link does not belong to any official catalog domain, the system MUST flag a **Brand Impersonation Violation** (+25 Risk Points). | P1 | Acceptance Test |
-| **FR-BRD-05** | If a logo is present but no URL is visible, the system SHALL check if the sender email header or displayed text claims to be the brand while displaying an unverified contact handle. | P2 | Heuristic Test |
+| **FR-BRD-05** | If a logo is present but no URL is visible, the system SHALL check if the sender email header or displayed text claims to be the brand while displaying an unverified contact handle. *As built:* the name and address of the sender are compared; the reader's own address (To line, greeting) is ignored. | P2 | Unit Test |
 
 ### 4.7 Natural Language Processing & Social Engineering Subsystem (NLP)
 
@@ -235,8 +235,11 @@ sequenceDiagram
 | **FR-NLP-03** | The NLP subsystem SHALL score the presence of **Fear & Intimidation Language** (e.g., "unauthorized transaction detected", "legal action pending", "security breach", "law enforcement"). | P1 | Precision/Recall |
 | **FR-NLP-04** | The NLP subsystem SHALL score the presence of **Reward & Prize Lures** (e.g., "you have won", "claim your voucher", "lottery payout", "exclusive crypto reward"). | P1 | Precision/Recall |
 | **FR-NLP-05** | The NLP subsystem SHALL score the presence of **Credential Harvesting Prompts** (e.g., "confirm password", "enter OTP", "verify bank card details", "update billing"). | P1 | Precision/Recall |
-| **FR-NLP-06** | The NLP subsystem SHALL classify the message into a primary Scam Category: General / Low Risk, Account Verification Phishing, Fake Invoice / Tech Support, Delivery / Postal Phishing, Prize / Lottery, Employment / Investment, Government / Police Extortion, Family Impersonation, OTP / Code Theft, Gift Card Impersonation, Blackmail / Extortion, Remote Access / Malicious App, Payment Demand, Advance-Fee Scam, Loan / Refund Scam, Brand Impersonation, QR Code Phishing, or Account Deletion / Social Media Scam. A result of MEDIUM or higher SHALL NOT be labelled General / Low Risk. | P2 | Regression Corpus |
+| **FR-NLP-06** | The NLP subsystem SHALL classify the message into a primary Scam Category: General / Low Risk, Account Verification Phishing, Fake Invoice / Tech Support, Delivery / Postal Phishing, Prize / Lottery, Employment / Investment, Government / Police Extortion, Family Impersonation, OTP / Code Theft, Gift Card Impersonation, Blackmail / Extortion, Remote Access / Malicious App, Payment Demand, Advance-Fee Scam, Loan / Refund Scam, Brand Impersonation, QR Code Phishing, Fake Cloud Storage / Renewal Notice, Fake E-mail Sender, or Account Deletion / Social Media Scam. A result of MEDIUM or higher SHALL NOT be labelled General / Low Risk. | P2 | Regression Corpus |
 | **FR-NLP-07** | Each scam archetype SHALL be scored **once per message** (more distinct cues of the same archetype raise its weight); a bare mention of police, a courier name, a price or the word "password" SHALL NOT by itself be scored as a scam cue. | P1 | Regression Corpus |
+| **FR-NLP-08** | The system SHALL check the sender details shown in an e-mail: address endings that do not exist (compared with the built-in IANA list), self-declared trust, another address or the reader's own name as the sender's name, different 'From' and 'Sent by' sites, long numbers in the address, a warning used as the sender's name, a greeting by e-mail address and the mail app's spam warning. An ending that text recognition may have misread SHALL NOT be reported. | P1 | Unit Test |
+| **FR-NLP-09** | The system SHALL recognise fake cloud-storage notices from the combination of claims (files will be lost, renewal failed, storage full) with a billing request, a nameless provider or contradicting sizes. One claim alone SHALL NOT raise the result above LOW. | P1 | Regression Corpus |
+| **FR-NLP-10** | Advice against sharing a code or password SHALL NOT be scored as a request for it. | P1 | Regression Corpus |
 
 ### 4.8 Multi-Factor Scam Risk Engine (RSK)
 
@@ -254,10 +257,12 @@ $$\text{Risk Score} = \min\left(100, \sum_{i=1}^{n} w_i \cdot I_i \right)$$
 - Malicious or Deceptive QR Code Destination ($I_{\text{qr}}$): $+25$
 - Password Field or Credential Form Detection ($I_{\text{form}}$): $+20$
 - Text archetypes, each counted once per message (weight for one cue / for two or more distinct cues): Urgency $20/25$; Credential request $25/35$; Parcel problem $25/35$; Payment demand $20/30$; Account-deletion threat $25/35$; Prize lure $25/40$; Loan / refund lure $30/50$; Job / investment scheme $30/55$; Remote-access app $30/50$; Gift-card request $30/55$; Family impersonation $35/60$; Blackmail $25/60$; OTP / password hand-over $55$; Fake invoice with call-back $55$; Police / court coercion directed at the reader $60$.
+- Fake cloud-storage notice: $+10$ or $+20$ for one claim, $+20$ or $+35$ for two parts, $+55$ for three or more; fake virus alert: $+25/40$, only with a number, link or prompt to act on.
+- Sender details: address ending that does not exist $+30$; self-declared trust $+25$; another address as the sender's name $+25$, or $+45$ when it copies a known company; a warning or the reader's own name as the sender's name $+15$; long numbers, different 'From' and 'Sent by' sites or a greeting by address $+10$ each; the mail app's spam warning $+20$.
 - Advisory-only mentions (bill, police, call-back number, link prompt): $+10$ to $+15$
 - Compound bonus (deadline + request + link/phone, or a sensitive request routed through an untrusted link, which includes a shared form or document): $+15$
 
-*These weights are defined in `backend/config.py` and `backend/services/nlp_analyzer.py`; the legacy flag-based weights (urgency $+15$, financial $+15$, prize $+10$) are still applied when a caller supplies only boolean NLP flags.*
+*These weights are defined in `backend/config.py`, `nlp_analyzer.py`, `sender_checks.py` and `storage_lures.py` in `backend/services/`; the legacy flag-based weights (urgency $+15$, financial $+15$, prize $+10$) are still applied when a caller supplies only boolean NLP flags.*
 
 | Req ID | Requirement Statement | Priority | Validation Method |
 | :--- | :--- | :---: | :--- |
@@ -395,6 +400,7 @@ conflicts with wording elsewhere in the project documents, **this section and th
 | Scam wording | Only wording covered by the cue lists is recognised. A scam phrased in a novel way, or in an unsupported language, can score LOW. A LOW result is never a guarantee. |
 | Languages | Thai and English have the broadest coverage. Spanish, French, German, Chinese and Japanese have a much smaller set of cues. Other languages are reported as unsupported. |
 | Brands | Impersonation checks only cover the 60 brands in the catalog. A fake notice from an unlisted organisation is judged on wording and link structure alone. |
+| E-mail senders | Sender checks read the picture or text only. They cannot verify the technical headers of an e-mail (SPF, DKIM), and they need the sender details to be visible. |
 | Logos | Brands are recognised from their written name. Picture-only logos are not recognised. |
 | UI elements | Input boxes and buttons are found by contour analysis, which works on clean screenshots but can miss borderless or gradient-styled controls. |
 | Threat intelligence | The malicious-domain list is a small seeded demonstration list (16 entries). It is not updated from live feeds. |

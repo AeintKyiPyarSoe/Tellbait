@@ -32,7 +32,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-GitHub also builds the app after every change ([android.yml](../.github/workflows/android.yml)), then uses it on emulators with Android 7, 11 and 15. The engine test there compares 49 messages and the 6 demo screenshots with the results of the PC version. After a rule change, update the expected results:
+GitHub also builds the app after every change ([android.yml](../.github/workflows/android.yml)), then uses it on emulators with Android 7, 11 and 15. The engine test there compares 64 messages and the 6 demo screenshots with the results of the PC version. After a rule change, update the expected results:
 
 ```
 python android/tools/expected_results.py
@@ -55,7 +55,7 @@ The version number comes from `backend/config.py`, and the PC and Android versio
 2. Download the two unsigned files that GitHub built for the same commit, sign them and add them to the release:
 
 ```
-python android/tools/sign_release.py v1.4.0
+python android/tools/sign_release.py v1.5.0
 ```
 
 Android installs an update only when it is signed with the same key as the installed app. The key is kept on the owner's computer, outside the repository. **If it is lost, existing users must uninstall ScamLens before they can install a newer version**, so keep a backup.

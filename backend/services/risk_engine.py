@@ -21,7 +21,8 @@ _NON_DISCOUNTABLE = {
 # Archetypes that ask the reader for money, credentials or personal data
 _REQUEST_CODES = {
     "IND_CREDENTIAL_FORM", "IND_DELIVERY_SMISHING", "IND_PAYMENT_DEMAND", "IND_REWARD_LURE",
-    "IND_LOAN_REFUND_LURE", "IND_ADVANCE_FEE", "IND_ACCOUNT_DELETION_THREAT", "IND_INVOICE_PHONE_TRAP"
+    "IND_LOAN_REFUND_LURE", "IND_ADVANCE_FEE", "IND_ACCOUNT_DELETION_THREAT", "IND_INVOICE_PHONE_TRAP",
+    "IND_STORAGE_RENEWAL_LURE"
 }
 
 
@@ -156,6 +157,10 @@ def calculate_scam_risk(
             title = f"Fake {brand_name} Notice from Free Email"
             expl = (f"The message claims to be from {brand_name}, but involves a free personal email address "
                     f"({mismatches[-1]}). Official corporate notices never come from free personal email accounts.")
+        elif brand_integrity.get("sender_domain_mismatch"):
+            title = f"'{brand_name}' Sender with Another Company's Address"
+            expl = (f"The sender is called {brand_name}, but the address belongs to '{brand_integrity['sender_domain_mismatch']}', "
+                    f"which is not a known {brand_name} address.")
         else:
             title = f"Fake {brand_name} Impersonation"
             expl = (f"This content uses {brand_name} branding, but the link leads to '{mismatches[0]}', "

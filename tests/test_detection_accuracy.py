@@ -61,6 +61,14 @@ SCAMS = [
     "Votre colis est en attente. Frais de livraison impayés. Cliquez ici: http://laposte-colis-suivi.top",
     "紧急通知：您的账户被冻结，请输入密码验证您的身份 http://bank-verify.icu",
     "【緊急】アカウント停止のお知らせ。本人確認のためパスワードを入力してください https://amazon-jp-kakunin.top",
+    # E-mail spam: fake cloud-storage notices and made-up senders (all names and addresses are invented)
+    "IMMEDIATE ACTION REQUIRED: Your Photos & Videos Are at Risk of Permanent Deletion!\nWe couldn't renew your cloud storage subscription\n"
+    "Storage used 49.2 GB / 50 GB\nReview Billing & Update",
+    "DETAILS OF THE ORDER\nSubscription plan 250 GB\nProduct Cloud storage\nStatus Not renewed\nReview Billing & Update",
+    "From: Alex Morgan <alert-604-118275@qzkvt.bdb>\nTo: me@example.com\nSent by: Trusted Sender <alex.morgan@example.com>\nStandard encryption (TLS)",
+    "Payment_Declined\nDear alex.morgan@example.com,\nYour payment was declined. Your storage is full and your files will be deleted.",
+    "support@paypal.com <billing-99812@mailer-out.com>\nWe could not process your payment",
+    "พื้นที่เก็บข้อมูลคลาวด์ของคุณเต็ม รูปภาพและวิดีโอจะถูกลบถาวร อัปเดตข้อมูลการชำระเงิน",
 ]
 
 LEGIT = [
@@ -82,6 +90,15 @@ LEGIT = [
     "Stack Overflow: Someone answered your question. https://stackoverflow.com/questions/12345",
     "Bonjour Marie, la réunion est reportée à jeudi. Merci de confirmer votre présence.",
     "For questions please email contact.us@company.com and we will reply within two working days.",
+    "Google One\nYour storage is 92% full. You've used 13.8 GB of 15 GB. Get more storage at https://one.google.com/storage",
+    "Your cloud storage subscription renews on 4 May for $1.99. No action is needed. Manage it in Settings.",
+    "From: Netflix <info@account.netflix.com>\nTo: me@gmail.com\nA new device is using your account. https://www.netflix.com/account",
+    "From: Nina Park <nina.park@example.com>\nTo: alex.morgan@example.com\nStandard encryption (TLS)\nHi Alex, the minutes are attached.",
+    "Why is this message in spam? It is similar to messages that were identified as spam in the past.\nSummer sale: 40% off all shoes! Unsubscribe",
+    "Google: ค้นหาข้อมูลได้ที่ https://www.google.co.th",
+    "Your OTP is 482913. Never share your OTP or password with anyone.",
+    "ห้ามบอกรหัส OTP กับใคร รหัส OTP ของคุณคือ 482913",
+    "Your appointment is tomorrow at 9. To cancel, call 02-123-4567.",
 ]
 
 

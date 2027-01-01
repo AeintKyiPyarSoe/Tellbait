@@ -373,7 +373,7 @@ ScamLens is a personal project, so there was no formal sign-off by separate revi
 
 | Area | Criteria | Status (v1.3) |
 | :--- | :--- | :--- |
-| **Automated tests** | All test suites pass | Met: 257 tests |
+| **Automated tests** | All test suites pass | Met: 359 tests |
 | **Safety wording** | The tool never calls content safe | Met: the low-risk wording is checked by an automated test |
 | **Speed** | End-to-end response $\le 3$ s ($P95$) | Met for single scans on one Windows PC (2.6 s). No 50-user load test is recorded |
 | **Detection quality** | F1 $\ge 0.92$, FNR $\le 3.5\%$ on 500 labeled screenshots | Not validated: no labeled real-world dataset exists. See SRS Section 8.3 for the small synthetic measurements |

@@ -7,6 +7,7 @@ ScamLens itself is released under the [MIT License](LICENSE). It includes or dep
 | Item | Source | Licence |
 | :--- | :--- | :--- |
 | Thai + Latin text recognition model, `backend/models/ocr/thai/rec.onnx` and `dict.txt` (unmodified) | PP-OCRv5 Thai model by the PaddlePaddle authors ([PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)), converted to ONNX and published at [monkt/paddleocr-onnx](https://huggingface.co/monkt/paddleocr-onnx) | Apache-2.0 ([text](backend/models/ocr/thai/LICENSE)) |
+| List of domain endings, `backend/services/domain_endings.py` | [IANA root zone list](https://data.iana.org/TLD/tlds-alpha-by-domain.txt) | Public data |
 
 ## Installed from PyPI (`requirements.txt`)
 
