@@ -22,7 +22,8 @@ android {
         versionCode = major.toInt() * 10000 + minor.toInt() * 100 + patch.toInt()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            // -Pabis=arm64-v8a makes a much smaller app that runs on almost every phone since 2017
+            abiFilters += (findProperty("abis") as String? ?: "arm64-v8a,armeabi-v7a,x86_64").split(",")
         }
     }
 

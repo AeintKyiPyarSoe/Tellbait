@@ -32,18 +32,27 @@ cd android
 ./gradlew assembleDebug
 ```
 
-GitHub also builds the app after every change ([android.yml](../.github/workflows/android.yml)), then uses it on emulators with Android 7 and Android 15. The engine test there compares 49 messages and the 6 demo screenshots with the results of the PC version. After a rule change, update the expected results:
+GitHub also builds the app after every change ([android.yml](../.github/workflows/android.yml)), then uses it on emulators with Android 7, 11 and 15. The engine test there compares 49 messages and the 6 demo screenshots with the results of the PC version. After a rule change, update the expected results:
 
 ```
 python android/tools/expected_results.py
 ```
+
+Each release has two files with the same app:
+
+| File | For | Size |
+| :--- | :--- | :--- |
+| `ScamLens-phone.apk` | 64-bit phones, which is almost every phone (`-Pabis=arm64-v8a`) | 72 MB |
+| `ScamLens.apk` | also older 32-bit phones and emulators | 135 MB |
+
+A Xiaomi phone refused the large file with "There was a problem parsing the package", although it is valid and installs on emulators with Android 7 to 16. The small file works there. It also has the oldest signature type (v1), so which of the two differences helped is not known. Emulators can open the small file but not run its text recognition, so **check a picture with it on a real phone before a release**.
 
 ## Releasing
 
 The version number comes from `backend/config.py`, and the PC and Android versions are published together.
 
 1. Push the version tag as described in `build-windows.yml`. GitHub publishes the release with `ScamLens.exe`.
-2. Download the unsigned app that GitHub built for the same commit, sign it and add it to the release:
+2. Download the two unsigned files that GitHub built for the same commit, sign them and add them to the release:
 
 ```
 python android/tools/sign_release.py v1.4.0

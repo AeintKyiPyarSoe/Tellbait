@@ -53,7 +53,7 @@ The program keeps its database and temporary screenshots in its own folder. It i
 
 ### Option B: Android app
 
-1. On your phone, download `ScamLens.apk` from the [Releases page](../../releases/latest) and open it. It needs Android 7 or newer.
+1. On your phone, download `ScamLens-phone.apk` from the [Releases page](../../releases/latest) and open it. It needs Android 7 or newer. Only an older 32-bit phone needs the larger `ScamLens.apk`.
 2. Android asks you to allow installing from your browser or file app, because ScamLens does not come from the Play Store. Allow it, then tap **Install**.
 3. In any app, tap **Share** on a screenshot or message and choose **ScamLens**. You can also open ScamLens and choose a picture or paste text.
 
@@ -155,7 +155,7 @@ Everything runs on your own computer. The detection logic is rule-based and dete
 - **OCR can misread** small, stylised or low-contrast text, which can hide or distort a link.
 - **Interface detection uses contour analysis** and can miss borderless or gradient-styled controls.
 - **No real-world accuracy figure exists**; the accuracy targets in the planning documents are unverified.
-- **The Android app was tested on emulators** with Android 7 and Android 15, not on a range of real phones. It never expands short links. Checking a picture takes longer than on a PC and uses up to 900 MB of memory, so a phone with very little memory may close the app.
+- **The Android app was tested on emulators** with Android 7, 11 and 15 and tried on one real phone (Xiaomi), not on a range of phones. It never expands short links. Checking a picture takes longer than on a PC and uses up to 900 MB of memory, so a phone with very little memory may close the app.
 
 ## Security and privacy
 
@@ -190,7 +190,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 python -m pytest tests/ -v
 ```
 
-The suite has 256 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Linux after every code change. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
+The suite has 257 tests. GitHub runs it on Windows (Python 3.12 and 3.13) and Linux after every code change. It uses a temporary database and storage folder and makes no network requests. One Thai OCR test needs a Windows font and is skipped on other systems.
 
 | File | Covers |
 | :--- | :--- |
@@ -255,7 +255,7 @@ ScamLens/
 ├── android/                             # Android app, runs the same backend (see android/README.md)
 ├── frontend/                            # index.html, css/style.css, js/app.js, js/canvas_inspector.js
 ├── samples/                             # Demo screenshot generator & images
-├── tests/                               # 256 automated tests
+├── tests/                               # 257 automated tests
 ├── run.py                               # One-command launcher
 ├── ScamLens.spec                        # PyInstaller build definition
 ├── CHANGELOG.md                         # What changed in each version

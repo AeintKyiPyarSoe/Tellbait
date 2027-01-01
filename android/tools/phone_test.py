@@ -2,6 +2,7 @@
 Uses the finished app on a connected phone or emulator like a person would, and takes screenshots.
 
   python android/tools/phone_test.py ScamLens.apk screenshots
+  python android/tools/phone_test.py ScamLens.apk screenshots --open-only
 
 Needs adb and Pillow.
 """
@@ -51,6 +52,8 @@ def nodes():
             found = []
             for node in tree.iter("node"):
                 x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", node.get("bounds")))
+                if x1 >= x2 or y1 >= y2:
+                    continue  # covered, for example by the navigation bar: it has no place to tap
                 for text in (node.get("text"), node.get("content-desc")):
                     if text:
                         found.append((text, (x1 + x2) // 2, (y1 + y2) // 2))
@@ -79,9 +82,13 @@ def tap(text):
 
 def scroll_to(text):
     width, height = map(int, re.findall(r"(\d+)x(\d+)", shell("wm size"))[-1])
+    last = None
     for _ in range(25):
-        if any(text in n[0] for n in nodes()):
+        y = next((n[2] for n in nodes() if text in n[0]), None)
+        # Not at the lower edge, where a tap could hit the navigation bar, unless the page ends there
+        if y is not None and (y < height * 0.85 or y == last):
             return
+        last = y
         shell(f"input swipe {width // 2} {height * 3 // 4} {width // 2} {height // 3} 400")
     raise SystemExit(f"'{text}' was not found by scrolling. On screen: {[n[0] for n in nodes()]}\n{log()}")
 
@@ -123,6 +130,7 @@ def main():
         time.sleep(1)
         (folder / f"{name}.png").write_bytes(adb("exec-out", "screencap -p"))
 
+    shell("settings put global hide_error_dialogs 1")  # "Launcher isn't responding" on slow emulators
     install(apk)
     started = time.time()
     shell(f"am start -W -n {ACTIVITY}")
@@ -133,6 +141,9 @@ def main():
     shell(f"am force-stop {PACKAGE}; am start -W -n {ACTIVITY}")
     wait_for("Choose a screenshot")
     check_keyboard_is_closed()
+    if "--open-only" in sys.argv:
+        print("The app opens.")
+        return
 
     # An example picture
     scroll_to("Fake PayPal alert")

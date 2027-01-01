@@ -1,4 +1,4 @@
-# Builds the Android app and uses it on emulators with the oldest supported and a current Android version.
+# Builds the Android app and uses it on emulators with the oldest supported, a middle and a current Android version.
 #
 # The result is an unsigned APK. Releases are signed on the owner's computer (see android/README.md),
 # so the signing key is never stored on GitHub.
@@ -34,21 +34,31 @@ jobs:
       - name: Build
         working-directory: android
         run: ./gradlew --no-daemon --stacktrace lintRelease assembleRelease assembleDebug assembleDebugAndroidTest
+      - name: Keep the app for all processors, then build the smaller one for current phones
+        working-directory: android
+        run: |
+          mkdir ../out
+          cp app/build/outputs/apk/release/app-release-unsigned.apk ../out/ScamLens-unsigned.apk
+          ./gradlew --no-daemon --stacktrace assembleRelease -Pabis=arm64-v8a
+          cp app/build/outputs/apk/release/app-release-unsigned.apk ../out/ScamLens-phone-unsigned.apk
       - name: Collect the files
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-          mkdir out
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk out/ScamLens-unsigned.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk out/engine-debug.apk
           cp android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk out/engine-test.apk
           cp "$tools/lib/apksigner.jar" out/
           # For the emulators only: the same app, signed with a throw-away key
           keytool -genkeypair -keystore test.jks -storepass android -alias test -keyalg RSA -validity 2 -dname CN=test
-          "$tools/apksigner" sign --ks test.jks --ks-pass pass:android --out out/ScamLens-test.apk out/ScamLens-unsigned.apk
+          for name in ScamLens ScamLens-phone; do
+            "$tools/apksigner" sign --ks test.jks --ks-pass pass:android --v1-signing-enabled true \
+              --out "out/$name-test.apk" "out/$name-unsigned.apk"
+          done
           "$tools/aapt2" dump badging out/ScamLens-unsigned.apk | grep -E "^package|sdkVersion|targetSdk|native-code|uses-permission"
-          if "$tools/aapt2" dump permissions out/ScamLens-unsigned.apk | grep "android.permission"; then
-            echo "The app must not ask for permissions"; exit 1
-          fi
+          for name in ScamLens ScamLens-phone; do
+            if "$tools/aapt2" dump permissions "out/$name-unsigned.apk" | grep "android.permission"; then
+              echo "The app must not ask for permissions"; exit 1
+            fi
+          done
           ls -la out
       - uses: actions/upload-artifact@v6
         with:
@@ -73,6 +83,7 @@ jobs:
       matrix:
         include:
           - { api: 24, target: default }
+          - { api: 30, target: google_apis }
           - { api: 35, target: google_apis }
     steps:
       - uses: actions/checkout@v6
@@ -100,7 +111,7 @@ jobs:
           ram-size: 3072M
           disk-size: 6G
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash android/tools/emulator.sh
+          script: bash android/tools/emulator.sh ${{ matrix.api }}
       - uses: actions/upload-artifact@v6
         if: always()
         with:

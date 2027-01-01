@@ -26,7 +26,7 @@ These packages bring further dependencies under their own licences. Some binary 
 
 The Windows program is made with PyInstaller from the packages above and contains copies of them, including the LGPL libraries. ScamLens is open source, so you can rebuild the program with your own versions of these libraries by running `pyinstaller ScamLens.spec`.
 
-## Inside `ScamLens.apk`
+## Inside `ScamLens.apk` and `ScamLens-phone.apk`
 
 The Android app contains Python packages from the list above, in the versions named in [`android/app/requirements.txt`](android/app/requirements.txt), and in addition:
 

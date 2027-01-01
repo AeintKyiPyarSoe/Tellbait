@@ -74,3 +74,15 @@ def test_the_app_asks_for_no_permissions():
     manifest = (APP / "src/main/AndroidManifest.xml").read_text("utf-8")
     assert not re.search(r"<uses-permission(?![^>]*tools:node=\"remove\")", manifest)
     assert 'android:allowBackup="false"' in manifest
+
+
+def test_signing_again_replaces_the_android_part_of_the_release_notes():
+    spec = importlib.util.spec_from_file_location("sign_release", ROOT / "android/tools/sign_release.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    notes = "### Download\nScamLens.exe"
+    for turn in ("old", "new"):
+        notes = tool.with_android_notes(notes, {name: f"{turn}-{name}" for name in tool.APPS})
+    assert notes.startswith("### Download\nScamLens.exe\n\n### Android app")
+    assert notes.count("### Android app") == 1 and "old-" not in notes
+    assert all(f"new-{name}" in notes for name in ("ScamLens-phone.apk", "ScamLens.apk"))

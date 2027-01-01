@@ -7,10 +7,11 @@
 - It runs the same engine as the PC version. 49 test messages and the 6 demo screenshots get the same score and findings on both.
 - It works without internet and asks for no permissions. It saves nothing on the phone.
 - It needs Android 7 or newer. See [android/README.md](android/README.md) for how it is built and how it differs.
+- Added after the release: `ScamLens-phone.apk`, a file of half the size for 64-bit phones. It also installs on a Xiaomi phone that refused `ScamLens.apk` with "There was a problem parsing the package".
 
 ### Changed
 - GitHub also builds the Android app and tests it on emulators.
-- 8 new tests (256 in total), plus 5 that run on the phone.
+- 9 new tests (257 in total), plus 5 that run on the phone.
 
 ## 1.3.4 (December 2026)
 

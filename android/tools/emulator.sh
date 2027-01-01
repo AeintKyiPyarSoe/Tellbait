@@ -13,4 +13,10 @@ grep -q "^OK (" screenshots/engine-test.txt
 adb uninstall io.github.aeintkyipyarsoe.scamlens.test
 adb uninstall io.github.aeintkyipyarsoe.scamlens
 
+if [ "$1" = 30 ]; then
+  # Only this emulator accepts apps for phone processors. It lacks an instruction that text recognition
+  # needs, so the smaller app is installed and opened here, and its picture check needs a real phone.
+  python3 android/tools/phone_test.py out/ScamLens-phone-test.apk screenshots/phone --open-only
+  adb uninstall io.github.aeintkyipyarsoe.scamlens
+fi
 python3 android/tools/phone_test.py out/ScamLens-test.apk screenshots
